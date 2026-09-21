@@ -7,6 +7,7 @@ services:
         - linux/amd64
       args:
         MENU_ASSET_PREFIX: /menu-assets
+        MENU_PUBLIC_PATH_STRIP: "0"
     platform: linux/amd64
     ports:
       - "3002:3000"

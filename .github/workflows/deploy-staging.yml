@@ -37,8 +37,16 @@ jobs:
           build-args: |
             APP_ENV=stage
             API_BASE_URL=https://stage.qrapi.algorycode.com
-            MENU_ASSET_PREFIX=/menu-assets
+            MENU_ASSET_PREFIX=/menu/menu-assets
+            MENU_ASSET_REWRITE=/menu-assets
+            MENU_PUBLIC_PATH_STRIP=1
             THEME_ASSET_BASE_URL=https://images.algorycode.com/qr-product-images
+
+      - name: Point Coolify at this image
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          IMAGE_TAG: ${{ env.IMAGE_TAG }}
+        run: python3 scripts/point-coolify-image.py
 
       - name: Staging Deployunu Tetikle
         run: |
