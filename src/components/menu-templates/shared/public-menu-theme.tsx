@@ -15,7 +15,7 @@ import { MODERN_BISTRO_CATEGORY_MARKS } from "../modern-bistro/styles";
 import { TECH_GOURMET_CATEGORY_MARKS } from "../tech-gourmet/styles";
 import { LILAS_DOUX_CATEGORY_MARKS } from "../lilas-doux/styles";
 import { KAHVE_SOKAGI_CATEGORY_MARKS } from "../kahve-sokagi/styles";
-import { ThemePackStylesheet } from "./ThemePackStylesheet";
+import { ThemeStyles } from "./theme-styles";
 
 export type PublicMenuThemeId =
   | "luxury"
@@ -296,7 +296,7 @@ export function PublicMenuThemeProvider({
   const value = getPublicMenuThemeChrome(themeId);
   return (
     <PublicMenuThemeContext.Provider value={value}>
-      <ThemePackStylesheet themeId={value.id} />
+      <ThemeStyles themeId={value.id} />
       {children}
     </PublicMenuThemeContext.Provider>
   );

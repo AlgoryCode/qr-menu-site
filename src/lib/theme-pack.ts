@@ -1,7 +1,7 @@
 export const THEME_PACK_VERSION = "v1";
 
-export function themeAssetBaseUrl(): string {
-  return (process.env.THEME_ASSET_BASE_URL ?? "").trim().replace(/\/$/, "");
+function assetPrefix(): string {
+  return (process.env.MENU_ASSET_PREFIX ?? "").trim().replace(/\/$/, "");
 }
 
 export function themePackPath(themeId: string, fileName: string): string {
@@ -11,11 +11,8 @@ export function themePackPath(themeId: string, fileName: string): string {
 }
 
 export function themeAssetUrl(themeId: string, fileName: string): string {
-  const relative = `/${themePackPath(themeId, fileName)}`;
-  const base = themeAssetBaseUrl();
-  return base ? `${base}${relative}` : relative;
-}
-
-export function themeStylesheetUrl(themeId: string): string {
-  return themeAssetUrl(themeId, "theme.css");
+  const path = `/${themePackPath(themeId, fileName)}`;
+  const prefix = assetPrefix();
+  if (!prefix || path.startsWith(`${prefix}/`)) return path;
+  return `${prefix}${path}`;
 }

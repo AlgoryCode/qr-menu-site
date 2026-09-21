@@ -37,4 +37,3 @@ jobs:
             MENU_ASSET_PREFIX=/menu/menu-assets
             MENU_ASSET_REWRITE=/menu-assets
             MENU_PUBLIC_PATH_STRIP=1
-            THEME_ASSET_BASE_URL=https://images.algorycode.com/qr-product-images

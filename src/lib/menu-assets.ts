@@ -1,5 +1,3 @@
-import { themeAssetUrl } from "@/lib/theme-pack";
-
 export function publicMenuAsset(path: string): string {
   const prefix = process.env.MENU_ASSET_PREFIX?.trim() || "";
   const normalized = path.startsWith("/") ? path : `/${path}`;
@@ -21,5 +19,3 @@ export function resolveMenuLogoUrl(logoUrl: string | null | undefined): string |
   const fromMenu = logoUrl?.trim();
   return fromMenu || null;
 }
-
-export { themeAssetUrl };
