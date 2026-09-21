@@ -40,4 +40,6 @@ jobs:
             MENU_ASSET_PREFIX=/menu-assets
 
       - name: Staging Deployunu Tetikle
-        run: curl -fsSL "${{ secrets.COOLIFY_STAGING_WEBHOOK_URL }}"
+        run: |
+          curl -fsSL "${{ secrets.COOLIFY_STAGING_WEBHOOK_URL }}" \
+            -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
