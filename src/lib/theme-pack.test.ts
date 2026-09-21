@@ -18,9 +18,9 @@ describe("theme-pack", () => {
   });
 
   it("themeAssetUrl_whenBaseSet_thenAbsoluteSeaweedUrl", () => {
-    vi.stubEnv("THEME_ASSET_BASE_URL", "https://assets.qr.algorycode.com/buckets/qr-product-images/");
+    vi.stubEnv("THEME_ASSET_BASE_URL", "https://images.algorycode.com/qr-product-images/");
     expect(themeStylesheetUrl("luxury")).toBe(
-      "https://assets.qr.algorycode.com/buckets/qr-product-images/themes/luxury/v1/theme.css",
+      "https://images.algorycode.com/qr-product-images/themes/luxury/v1/theme.css",
     );
   });
 });
