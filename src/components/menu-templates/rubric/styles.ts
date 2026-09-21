@@ -1,4 +1,5 @@
 import { ALGORY_MENU_FONT_FACE, ALGORY_MENU_SANS } from "@/components/menu-templates/shared/algory-fonts";
+import { themeAssetUrl } from "@/lib/theme-pack";
 
 export const RUBRIC_STYLES = `
   ${ALGORY_MENU_FONT_FACE}
@@ -122,6 +123,6 @@ export const RUBRIC_STYLES = `
   }
 `;
 
-export const RUBRIC_HERO_IMAGE = "/menu-templates/rubric/hero.svg";
-export const RUBRIC_PANEL_BG = "/menu-templates/rubric/hero.svg";
+export const RUBRIC_HERO_IMAGE = themeAssetUrl("rubric", "hero.svg");
+export const RUBRIC_PANEL_BG = themeAssetUrl("rubric", "hero.svg");
 export const RUBRIC_CATEGORY_MARKS = ["—", "·", "□", "○", "–", "▪", "▢"] as const;

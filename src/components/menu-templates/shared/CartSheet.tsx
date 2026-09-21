@@ -56,7 +56,6 @@ export function CartSheet() {
         dir={locale?.dir}
       >
         <div className="space-y-4 px-4 pb-8 pt-4">
-          <style>{theme.styles}</style>
           <SheetHeader className="text-left">
             <SheetTitle>{t?.cart || "Sepet"}</SheetTitle>
             <SheetDescription>

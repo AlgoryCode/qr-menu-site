@@ -108,8 +108,6 @@ export function OrderSuccessOverlay({
         transition={{ type: "spring", stiffness: 280, damping: 22 }}
         onClick={(event) => event.stopPropagation()}
       >
-        <style>{theme.styles}</style>
-
         <motion.div
           className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-gold"
           initial={{ scale: 0 }}

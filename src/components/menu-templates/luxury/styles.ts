@@ -1,4 +1,5 @@
 import { ALGORY_MENU_FONT_FACE, ALGORY_MENU_SANS } from "@/components/menu-templates/shared/algory-fonts";
+import { themeAssetUrl } from "@/lib/theme-pack";
 
 export const LUXURY_STYLES = `
   ${ALGORY_MENU_FONT_FACE}
@@ -94,10 +95,10 @@ export const LUXURY_STYLES = `
   }
 `;
 
-export const LUXURY_HERO_IMAGE = "/menu-templates/luxury/reservation-bg.png";
-export const LUXURY_RESERVATION_BG = "/menu-templates/luxury/reservation-bg.png";
-export const LUXURY_CONTACT_BG = "/menu-templates/luxury/contact-bg.png";
-export const LUXURY_FEEDBACK_BG = "/menu-templates/luxury/feedback-bg.png";
+export const LUXURY_HERO_IMAGE = themeAssetUrl("luxury", "reservation-bg.png");
+export const LUXURY_RESERVATION_BG = themeAssetUrl("luxury", "reservation-bg.png");
+export const LUXURY_CONTACT_BG = themeAssetUrl("luxury", "contact-bg.png");
+export const LUXURY_FEEDBACK_BG = themeAssetUrl("luxury", "feedback-bg.png");
 
 export const LUXURY_CATEGORY_EMOJIS = ["◐", "◆", "◇", "◈", "❋", "✦", "◉"] as const;
 

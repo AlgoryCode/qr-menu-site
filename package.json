@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start --port 3002",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "export-theme-packs": "node scripts/export-theme-packs.mjs"
   },
   "dependencies": {
     "@radix-ui/react-collapsible": "^1.1.12",

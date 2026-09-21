@@ -35,3 +35,4 @@ jobs:
             APP_ENV=prod
             API_BASE_URL=https://prod.qrapi.algorycode.com
             MENU_ASSET_PREFIX=/menu-assets
+            THEME_ASSET_BASE_URL=https://assets.qr.algorycode.com/buckets/qr-product-images

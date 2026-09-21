@@ -1,4 +1,5 @@
 import { ALGORY_MENU_FONT_FACE, ALGORY_MENU_SANS } from "@/components/menu-templates/shared/algory-fonts";
+import { themeAssetUrl } from "@/lib/theme-pack";
 
 export const LUCITE_STYLES = `
   ${ALGORY_MENU_FONT_FACE}
@@ -89,6 +90,6 @@ export const LUCITE_STYLES = `
   }
 `;
 
-export const LUCITE_HERO_IMAGE = "/menu-templates/lucite-gris/hero.svg";
-export const LUCITE_PANEL_BG = "/menu-templates/lucite-gris/hero.svg";
+export const LUCITE_HERO_IMAGE = themeAssetUrl("lucite-gris", "hero.svg");
+export const LUCITE_PANEL_BG = themeAssetUrl("lucite-gris", "hero.svg");
 export const LUCITE_CATEGORY_MARKS = ["◇", "□", "·", "—", "○", "▣", "◦"] as const;

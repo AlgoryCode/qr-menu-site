@@ -50,7 +50,6 @@ export function KahveSokagiShell({
 
   return (
     <div className="kahve-sokagi-menu flex min-h-[100dvh] flex-col lx-bg select-none">
-      <style>{theme.styles}</style>
       <div className="relative mx-auto flex w-full max-w-[480px] flex-1 flex-col">
         <div className="flex-1">{children}</div>
         <KahveSokagiFooter menu={menu} />

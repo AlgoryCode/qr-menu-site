@@ -38,6 +38,7 @@ jobs:
             APP_ENV=stage
             API_BASE_URL=https://stage.qrapi.algorycode.com
             MENU_ASSET_PREFIX=/menu-assets
+            THEME_ASSET_BASE_URL=https://assets.qr.algorycode.com/buckets/qr-product-images
 
       - name: Staging Deployunu Tetikle
         run: |

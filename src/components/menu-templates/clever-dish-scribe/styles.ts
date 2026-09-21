@@ -1,4 +1,5 @@
 import { ALGORY_MENU_FONT_FACE, ALGORY_MENU_SANS } from "@/components/menu-templates/shared/algory-fonts";
+import { themeAssetUrl } from "@/lib/theme-pack";
 
 export const CLEVER_DISH_SCRIBE_STYLES = `
   ${ALGORY_MENU_FONT_FACE}
@@ -153,7 +154,7 @@ export const CLEVER_DISH_SCRIBE_STYLES = `
   }
 `;
 
-export const CLEVER_DISH_SCRIBE_HERO_IMAGE = "/menu-templates/clever-dish-scribe/hero.svg";
+export const CLEVER_DISH_SCRIBE_HERO_IMAGE = themeAssetUrl("clever-dish-scribe", "hero.svg");
 
 export const CLEVER_DISH_SCRIBE_CATEGORY_MARKS = [
   "🔥",

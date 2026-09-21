@@ -2,31 +2,20 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-import { BIGARADE_CATEGORY_MARKS, BIGARADE_HERO_IMAGE, BIGARADE_PANEL_BG, BIGARADE_STYLES } from "../bigarade/styles";
-import { ELIXIR_CATEGORY_MARKS, ELIXIR_HERO_IMAGE, ELIXIR_PANEL_BG, ELIXIR_STYLES } from "../elixir/styles";
-import { FOLIO_CATEGORY_MARKS, FOLIO_HERO_IMAGE, FOLIO_PANEL_BG, FOLIO_STYLES } from "../folio-rouge/styles";
-import { LUCITE_CATEGORY_MARKS, LUCITE_HERO_IMAGE, LUCITE_PANEL_BG, LUCITE_STYLES } from "../lucite-gris/styles";
-import { LUXURY_CONTACT_BG, LUXURY_FEEDBACK_BG, LUXURY_HERO_IMAGE, LUXURY_RESERVATION_BG, LUXURY_STYLES } from "../luxury/styles";
-import { RUBRIC_CATEGORY_MARKS, RUBRIC_HERO_IMAGE, RUBRIC_PANEL_BG, RUBRIC_STYLES } from "../rubric/styles";
-import { PETITE_CATEGORY_MARKS, PETITE_HERO_IMAGE, PETITE_PANEL_BG, PETITE_STYLES } from "../petite-patisserie/styles";
-import {
-  CLEVER_DISH_SCRIBE_CATEGORY_MARKS,
-  CLEVER_DISH_SCRIBE_HERO_IMAGE,
-  CLEVER_DISH_SCRIBE_STYLES,
-} from "../clever-dish-scribe/styles";
-import {
-  MAISON_NOIR_CATEGORY_MARKS,
-  MAISON_NOIR_HERO_IMAGE,
-  MAISON_NOIR_STYLES,
-} from "../maison-noir/styles";
-import {
-  MODERN_BISTRO_CATEGORY_MARKS,
-  MODERN_BISTRO_HERO_IMAGE,
-  MODERN_BISTRO_STYLES,
-} from "../modern-bistro/styles";
-import { TECH_GOURMET_CATEGORY_MARKS, TECH_GOURMET_STYLES } from "../tech-gourmet/styles";
-import { LILAS_DOUX_CATEGORY_MARKS, LILAS_DOUX_STYLES } from "../lilas-doux/styles";
-import { KAHVE_SOKAGI_CATEGORY_MARKS, KAHVE_SOKAGI_HERO_IMAGE, KAHVE_SOKAGI_STYLES } from "../kahve-sokagi/styles";
+import { themeAssetUrl } from "@/lib/theme-pack";
+import { BIGARADE_CATEGORY_MARKS } from "../bigarade/styles";
+import { ELIXIR_CATEGORY_MARKS } from "../elixir/styles";
+import { FOLIO_CATEGORY_MARKS } from "../folio-rouge/styles";
+import { LUCITE_CATEGORY_MARKS } from "../lucite-gris/styles";
+import { RUBRIC_CATEGORY_MARKS } from "../rubric/styles";
+import { PETITE_CATEGORY_MARKS } from "../petite-patisserie/styles";
+import { CLEVER_DISH_SCRIBE_CATEGORY_MARKS } from "../clever-dish-scribe/styles";
+import { MAISON_NOIR_CATEGORY_MARKS } from "../maison-noir/styles";
+import { MODERN_BISTRO_CATEGORY_MARKS } from "../modern-bistro/styles";
+import { TECH_GOURMET_CATEGORY_MARKS } from "../tech-gourmet/styles";
+import { LILAS_DOUX_CATEGORY_MARKS } from "../lilas-doux/styles";
+import { KAHVE_SOKAGI_CATEGORY_MARKS } from "../kahve-sokagi/styles";
+import { ThemePackStylesheet } from "./ThemePackStylesheet";
 
 export type PublicMenuThemeId =
   | "luxury"
@@ -51,7 +40,6 @@ export type PublicMenuThemeChrome = {
   id: PublicMenuThemeId;
   layout: PublicMenuThemeLayout;
   rootClassName: string;
-  styles: string;
   footerKicker: string;
   defaultSlogan: string;
   heroImage: string;
@@ -68,15 +56,14 @@ const LUXURY_CHROME: PublicMenuThemeChrome = {
   id: "luxury",
   layout: "editorial",
   rootClassName: "luxury-menu",
-  styles: LUXURY_STYLES,
   footerKicker: "Fine dining",
   defaultSlogan: "Mevsimin en taze malzemeleriyle hazırlanan modern mutfak.",
-  heroImage: LUXURY_HERO_IMAGE,
+  heroImage: themeAssetUrl("luxury", "reservation-bg.png"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: LUXURY_RESERVATION_BG,
-  contactBackgroundUrl: LUXURY_CONTACT_BG,
-  feedbackBackgroundUrl: LUXURY_FEEDBACK_BG,
+  reservationBackgroundUrl: themeAssetUrl("luxury", "reservation-bg.png"),
+  contactBackgroundUrl: themeAssetUrl("luxury", "contact-bg.png"),
+  feedbackBackgroundUrl: themeAssetUrl("luxury", "feedback-bg.png"),
   loadingBg: "#D4CFC4",
   categoryMarks: ["◐", "◆", "◇", "◈", "❋", "✦", "◉"],
 };
@@ -85,15 +72,14 @@ const PETITE_CHROME: PublicMenuThemeChrome = {
   id: "petite-patisserie",
   layout: "classic",
   rootClassName: "petite-menu",
-  styles: PETITE_STYLES,
   footerKicker: "Petite pâtisserie",
   defaultSlogan: "Günlük hamur, yumuşak mint ve vitrine taze tatlılar.",
-  heroImage: PETITE_HERO_IMAGE,
+  heroImage: themeAssetUrl("petite-patisserie", "hero.svg"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: PETITE_PANEL_BG,
-  contactBackgroundUrl: PETITE_PANEL_BG,
-  feedbackBackgroundUrl: PETITE_PANEL_BG,
+  reservationBackgroundUrl: themeAssetUrl("petite-patisserie", "hero.svg"),
+  contactBackgroundUrl: themeAssetUrl("petite-patisserie", "hero.svg"),
+  feedbackBackgroundUrl: themeAssetUrl("petite-patisserie", "hero.svg"),
   loadingBg: "#F9F6EE",
   categoryMarks: PETITE_CATEGORY_MARKS,
 };
@@ -102,15 +88,14 @@ const FOLIO_CHROME: PublicMenuThemeChrome = {
   id: "folio-rouge",
   layout: "classic",
   rootClassName: "folio-menu",
-  styles: FOLIO_STYLES,
   footerKicker: "Plexi Rouge",
   defaultSlogan: "Beyaz mat metal, yakut pleksi, sakin bir masa.",
-  heroImage: FOLIO_HERO_IMAGE,
+  heroImage: themeAssetUrl("folio-rouge", "hero.svg"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: FOLIO_PANEL_BG,
-  contactBackgroundUrl: FOLIO_PANEL_BG,
-  feedbackBackgroundUrl: FOLIO_PANEL_BG,
+  reservationBackgroundUrl: themeAssetUrl("folio-rouge", "hero.svg"),
+  contactBackgroundUrl: themeAssetUrl("folio-rouge", "hero.svg"),
+  feedbackBackgroundUrl: themeAssetUrl("folio-rouge", "hero.svg"),
   loadingBg: "#F4F1EC",
   categoryMarks: FOLIO_CATEGORY_MARKS,
 };
@@ -119,15 +104,14 @@ const LUCITE_CHROME: PublicMenuThemeChrome = {
   id: "lucite-gris",
   layout: "classic",
   rootClassName: "lucite-menu",
-  styles: LUCITE_STYLES,
   footerKicker: "Lucite Gris",
   defaultSlogan: "Dumanlı lucite, fırçalanmış pirinç, sakin bir bar masası.",
-  heroImage: LUCITE_HERO_IMAGE,
+  heroImage: themeAssetUrl("lucite-gris", "hero.svg"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: LUCITE_PANEL_BG,
-  contactBackgroundUrl: LUCITE_PANEL_BG,
-  feedbackBackgroundUrl: LUCITE_PANEL_BG,
+  reservationBackgroundUrl: themeAssetUrl("lucite-gris", "hero.svg"),
+  contactBackgroundUrl: themeAssetUrl("lucite-gris", "hero.svg"),
+  feedbackBackgroundUrl: themeAssetUrl("lucite-gris", "hero.svg"),
   loadingBg: "#D6D4D0",
   categoryMarks: LUCITE_CATEGORY_MARKS,
 };
@@ -136,15 +120,14 @@ const RUBRIC_CHROME: PublicMenuThemeChrome = {
   id: "rubric",
   layout: "editorial",
   rootClassName: "rubric-menu",
-  styles: RUBRIC_STYLES,
   footerKicker: "Rubric",
   defaultSlogan: "Yumuşak kırık beyaz, sıkı ızgara, derin kızıl bir işaret.",
-  heroImage: RUBRIC_HERO_IMAGE,
+  heroImage: themeAssetUrl("rubric", "hero.svg"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: RUBRIC_PANEL_BG,
-  contactBackgroundUrl: RUBRIC_PANEL_BG,
-  feedbackBackgroundUrl: RUBRIC_PANEL_BG,
+  reservationBackgroundUrl: themeAssetUrl("rubric", "hero.svg"),
+  contactBackgroundUrl: themeAssetUrl("rubric", "hero.svg"),
+  feedbackBackgroundUrl: themeAssetUrl("rubric", "hero.svg"),
   loadingBg: "#F6F4F0",
   categoryMarks: RUBRIC_CATEGORY_MARKS,
 };
@@ -153,15 +136,14 @@ const BIGARADE_CHROME: PublicMenuThemeChrome = {
   id: "bigarade",
   layout: "editorial",
   rootClassName: "bigarade-menu",
-  styles: BIGARADE_STYLES,
   footerKicker: "Bigarade",
   defaultSlogan: "Turunç kabuğu, sıcak kâğıt, net bir sipariş ızgarası.",
-  heroImage: BIGARADE_HERO_IMAGE,
+  heroImage: themeAssetUrl("bigarade", "hero.svg"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: BIGARADE_PANEL_BG,
-  contactBackgroundUrl: BIGARADE_PANEL_BG,
-  feedbackBackgroundUrl: BIGARADE_PANEL_BG,
+  reservationBackgroundUrl: themeAssetUrl("bigarade", "hero.svg"),
+  contactBackgroundUrl: themeAssetUrl("bigarade", "hero.svg"),
+  feedbackBackgroundUrl: themeAssetUrl("bigarade", "hero.svg"),
   loadingBg: "#FFF4EA",
   categoryMarks: BIGARADE_CATEGORY_MARKS,
 };
@@ -170,15 +152,14 @@ const ELIXIR_CHROME: PublicMenuThemeChrome = {
   id: "elixir",
   layout: "elixir",
   rootClassName: "elixir-menu",
-  styles: ELIXIR_STYLES,
   footerKicker: "Elixir",
   defaultSlogan: "Gece mavisi, lavanta cam, yumuşak bir keşif.",
-  heroImage: ELIXIR_HERO_IMAGE,
+  heroImage: themeAssetUrl("elixir", "hero.svg"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: ELIXIR_PANEL_BG,
-  contactBackgroundUrl: ELIXIR_PANEL_BG,
-  feedbackBackgroundUrl: ELIXIR_PANEL_BG,
+  reservationBackgroundUrl: themeAssetUrl("elixir", "hero.svg"),
+  contactBackgroundUrl: themeAssetUrl("elixir", "hero.svg"),
+  feedbackBackgroundUrl: themeAssetUrl("elixir", "hero.svg"),
   loadingBg: "#10102e",
   categoryMarks: ELIXIR_CATEGORY_MARKS,
 };
@@ -187,7 +168,6 @@ const TECH_GOURMET_CHROME: PublicMenuThemeChrome = {
   id: "tech-gourmet",
   layout: "editorial",
   rootClassName: "tech-gourmet-menu",
-  styles: TECH_GOURMET_STYLES,
   footerKicker: "Tech.Gourmet",
   defaultSlogan: "Hassas mühendislikle hazırlanmış mutfak deneyimleri.",
   heroImage: "",
@@ -204,15 +184,14 @@ const MODERN_BISTRO_CHROME: PublicMenuThemeChrome = {
   id: "modern-bistro",
   layout: "editorial",
   rootClassName: "modern-bistro-menu",
-  styles: MODERN_BISTRO_STYLES,
   footerKicker: "Modern Bistro",
   defaultSlogan: "Temiz arayüz, hızlı keşif, akıcı sipariş deneyimi.",
-  heroImage: MODERN_BISTRO_HERO_IMAGE,
+  heroImage: themeAssetUrl("modern-bistro", "hero-banner.png"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: MODERN_BISTRO_HERO_IMAGE,
-  contactBackgroundUrl: MODERN_BISTRO_HERO_IMAGE,
-  feedbackBackgroundUrl: MODERN_BISTRO_HERO_IMAGE,
+  reservationBackgroundUrl: themeAssetUrl("modern-bistro", "hero-banner.png"),
+  contactBackgroundUrl: themeAssetUrl("modern-bistro", "hero-banner.png"),
+  feedbackBackgroundUrl: themeAssetUrl("modern-bistro", "hero-banner.png"),
   loadingBg: "#162128",
   categoryMarks: MODERN_BISTRO_CATEGORY_MARKS,
 };
@@ -221,15 +200,14 @@ const CLEVER_DISH_SCRIBE_CHROME: PublicMenuThemeChrome = {
   id: "clever-dish-scribe",
   layout: "editorial",
   rootClassName: "clever-dish-scribe-menu",
-  styles: CLEVER_DISH_SCRIBE_STYLES,
   footerKicker: "Clever Dish Scribe",
   defaultSlogan: "Karanlık arayüz, yeşil vurgular, akıcı mobil keşif.",
-  heroImage: CLEVER_DISH_SCRIBE_HERO_IMAGE,
+  heroImage: themeAssetUrl("clever-dish-scribe", "hero.svg"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: CLEVER_DISH_SCRIBE_HERO_IMAGE,
-  contactBackgroundUrl: CLEVER_DISH_SCRIBE_HERO_IMAGE,
-  feedbackBackgroundUrl: CLEVER_DISH_SCRIBE_HERO_IMAGE,
+  reservationBackgroundUrl: themeAssetUrl("clever-dish-scribe", "hero.svg"),
+  contactBackgroundUrl: themeAssetUrl("clever-dish-scribe", "hero.svg"),
+  feedbackBackgroundUrl: themeAssetUrl("clever-dish-scribe", "hero.svg"),
   loadingBg: "#0a0a0a",
   categoryMarks: CLEVER_DISH_SCRIBE_CATEGORY_MARKS,
 };
@@ -238,16 +216,15 @@ const MAISON_NOIR_CHROME: PublicMenuThemeChrome = {
   id: "maison-noir",
   layout: "editorial",
   rootClassName: "maison-noir-menu",
-  styles: MAISON_NOIR_STYLES,
   footerKicker: "Maison Noir",
   defaultSlogan:
     "Akşam servisi 19.00 — 24.00 arasındadır. Menümüz mevsimin getirdiği ürünlerle her hafta yeniden yazılır.",
-  heroImage: MAISON_NOIR_HERO_IMAGE,
+  heroImage: themeAssetUrl("maison-noir", "hero.jpg"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: MAISON_NOIR_HERO_IMAGE,
-  contactBackgroundUrl: MAISON_NOIR_HERO_IMAGE,
-  feedbackBackgroundUrl: MAISON_NOIR_HERO_IMAGE,
+  reservationBackgroundUrl: themeAssetUrl("maison-noir", "hero.jpg"),
+  contactBackgroundUrl: themeAssetUrl("maison-noir", "hero.jpg"),
+  feedbackBackgroundUrl: themeAssetUrl("maison-noir", "hero.jpg"),
   loadingBg: "#1c1a17",
   categoryMarks: MAISON_NOIR_CATEGORY_MARKS,
 };
@@ -256,15 +233,14 @@ const KAHVE_SOKAGI_CHROME: PublicMenuThemeChrome = {
   id: "kahve-sokagi",
   layout: "classic",
   rootClassName: "kahve-sokagi-menu",
-  styles: KAHVE_SOKAGI_STYLES,
   footerKicker: "Köfteli Usta",
   defaultSlogan: "Kömür ateşinde geleneksel sokak lezzetleri.",
-  heroImage: KAHVE_SOKAGI_HERO_IMAGE,
+  heroImage: themeAssetUrl("kahve-sokagi", "hero-storefront.png"),
   heroLogoPlacement: "center",
   productThumb: "photo",
-  reservationBackgroundUrl: KAHVE_SOKAGI_HERO_IMAGE,
-  contactBackgroundUrl: KAHVE_SOKAGI_HERO_IMAGE,
-  feedbackBackgroundUrl: KAHVE_SOKAGI_HERO_IMAGE,
+  reservationBackgroundUrl: themeAssetUrl("kahve-sokagi", "hero-storefront.png"),
+  contactBackgroundUrl: themeAssetUrl("kahve-sokagi", "hero-storefront.png"),
+  feedbackBackgroundUrl: themeAssetUrl("kahve-sokagi", "hero-storefront.png"),
   loadingBg: "#fbf9f5",
   categoryMarks: KAHVE_SOKAGI_CATEGORY_MARKS,
 };
@@ -273,7 +249,6 @@ const LILAS_DOUX_CHROME: PublicMenuThemeChrome = {
   id: "lilas-doux",
   layout: "editorial",
   rootClassName: "modern-bistro-menu lilas-doux-menu",
-  styles: LILAS_DOUX_STYLES,
   footerKicker: "Bubble Waffle",
   defaultSlogan: "Lezzetin bubble hali!",
   heroImage: "",
@@ -320,7 +295,10 @@ export function PublicMenuThemeProvider({
 }) {
   const value = getPublicMenuThemeChrome(themeId);
   return (
-    <PublicMenuThemeContext.Provider value={value}>{children}</PublicMenuThemeContext.Provider>
+    <PublicMenuThemeContext.Provider value={value}>
+      <ThemePackStylesheet themeId={value.id} />
+      {children}
+    </PublicMenuThemeContext.Provider>
   );
 }
 

@@ -1,4 +1,5 @@
 import { ALGORY_MENU_FONT_FACE } from "@/components/menu-templates/shared/algory-fonts";
+import { themeAssetUrl } from "@/lib/theme-pack";
 
 export const KAHVE_SOKAGI_DISPLAY = "Epilogue, Manrope, ui-sans-serif, system-ui, sans-serif";
 export const KAHVE_SOKAGI_SANS = '"Plus Jakarta Sans", Manrope, ui-sans-serif, system-ui, sans-serif';
@@ -172,9 +173,9 @@ export const KAHVE_SOKAGI_STYLES = `
   }
 `;
 
-export const KAHVE_SOKAGI_HERO_IMAGE = "/menu-templates/kahve-sokagi/hero-storefront.png";
-export const KAHVE_SOKAGI_LOGO = "/menu-templates/kahve-sokagi/logo.png";
-export const KAHVE_SOKAGI_YERLI_URETIM = "/menu-templates/kahve-sokagi/yerli-uretim.png";
+export const KAHVE_SOKAGI_HERO_IMAGE = themeAssetUrl("kahve-sokagi", "hero-storefront.png");
+export const KAHVE_SOKAGI_LOGO = themeAssetUrl("kahve-sokagi", "logo.png");
+export const KAHVE_SOKAGI_YERLI_URETIM = themeAssetUrl("kahve-sokagi", "yerli-uretim.png");
 
 export const KAHVE_SOKAGI_CATEGORY_MARKS = [
   "🥖",

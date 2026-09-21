@@ -1,4 +1,5 @@
 import { ALGORY_MENU_FONT_FACE, ALGORY_MENU_SANS } from "@/components/menu-templates/shared/algory-fonts";
+import { themeAssetUrl } from "@/lib/theme-pack";
 
 export const BIGARADE_STYLES = `
   ${ALGORY_MENU_FONT_FACE}
@@ -122,6 +123,6 @@ export const BIGARADE_STYLES = `
   }
 `;
 
-export const BIGARADE_HERO_IMAGE = "/menu-templates/bigarade/hero.svg";
-export const BIGARADE_PANEL_BG = "/menu-templates/bigarade/hero.svg";
+export const BIGARADE_HERO_IMAGE = themeAssetUrl("bigarade", "hero.svg");
+export const BIGARADE_PANEL_BG = themeAssetUrl("bigarade", "hero.svg");
 export const BIGARADE_CATEGORY_MARKS = ["01", "02", "03", "04", "05", "06", "07"] as const;

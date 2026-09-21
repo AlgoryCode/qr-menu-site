@@ -28,7 +28,6 @@ export function LuxurySiteLayout({
   const theme = usePublicMenuTheme();
   return (
     <div className={cn(theme.rootClassName, "flex min-h-[100dvh] flex-col lx-bg")}>
-      <style>{theme.styles}</style>
       <LuxuryNavbar menu={menu} showNav={showNav} />
       <div className={cn("flex-1", contentClassName)}>{children}</div>
       <LuxuryFooter menu={menu} />

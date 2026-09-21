@@ -1,3 +1,5 @@
+import { themeAssetUrl } from "@/lib/theme-pack";
+
 export const MAISON_NOIR_FONT_FACE = `
   @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@200;300;400&display=swap");
 `;
@@ -378,7 +380,7 @@ export const MAISON_NOIR_STYLES = `
   }
 `;
 
-export const MAISON_NOIR_HERO_IMAGE = "/menu-templates/maison-noir/hero.jpg";
+export const MAISON_NOIR_HERO_IMAGE = themeAssetUrl("maison-noir", "hero.jpg");
 
 export const MAISON_NOIR_CATEGORY_MARKS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"] as const;
 

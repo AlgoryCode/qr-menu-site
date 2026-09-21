@@ -1,4 +1,5 @@
 import { ALGORY_MENU_FONT_FACE, ALGORY_MENU_SANS } from "@/components/menu-templates/shared/algory-fonts";
+import { themeAssetUrl } from "@/lib/theme-pack";
 
 export const PETITE_STYLES = `
   ${ALGORY_MENU_FONT_FACE}
@@ -91,7 +92,7 @@ export const PETITE_STYLES = `
   }
 `;
 
-export const PETITE_HERO_IMAGE = "/menu-templates/petite-patisserie/hero.svg";
-export const PETITE_PANEL_BG = "/menu-templates/petite-patisserie/hero.svg";
+export const PETITE_HERO_IMAGE = themeAssetUrl("petite-patisserie", "hero.svg");
+export const PETITE_PANEL_BG = themeAssetUrl("petite-patisserie", "hero.svg");
 
 export const PETITE_CATEGORY_MARKS = ["🥐", "🍰", "☕", "🧁", "🍓", "🌸", "🍵"] as const;

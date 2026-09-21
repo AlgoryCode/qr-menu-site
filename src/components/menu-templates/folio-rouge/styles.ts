@@ -1,4 +1,5 @@
 import { ALGORY_MENU_FONT_FACE, ALGORY_MENU_SANS } from "@/components/menu-templates/shared/algory-fonts";
+import { themeAssetUrl } from "@/lib/theme-pack";
 
 export const FOLIO_STYLES = `
   ${ALGORY_MENU_FONT_FACE}
@@ -90,6 +91,6 @@ export const FOLIO_STYLES = `
   }
 `;
 
-export const FOLIO_HERO_IMAGE = "/menu-templates/folio-rouge/hero.svg";
-export const FOLIO_PANEL_BG = "/menu-templates/folio-rouge/hero.svg";
+export const FOLIO_HERO_IMAGE = themeAssetUrl("folio-rouge", "hero.svg");
+export const FOLIO_PANEL_BG = themeAssetUrl("folio-rouge", "hero.svg");
 export const FOLIO_CATEGORY_MARKS = ["□", "○", "—", "▪", "·", "▢", "–"] as const;

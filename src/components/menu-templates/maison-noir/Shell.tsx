@@ -36,7 +36,6 @@ export function MaisonNoirShell({ menu, children, onBrandClick }: MaisonNoirShel
 
   return (
     <div className="maison-noir-menu relative flex min-h-[100dvh] flex-col">
-      <style>{theme.styles}</style>
       <MenuAtmosphereBackdrop
         imageUrl={resolveMenuHeroImage(menu.coverUrl, theme.heroImage)}
         variant="immersive"

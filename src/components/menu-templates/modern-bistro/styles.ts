@@ -1,4 +1,5 @@
 import { ALGORY_MENU_FONT_FACE, ALGORY_MENU_SANS } from "@/components/menu-templates/shared/algory-fonts";
+import { themeAssetUrl } from "@/lib/theme-pack";
 
 export const MODERN_BISTRO_STYLES = `
   ${ALGORY_MENU_FONT_FACE}
@@ -163,8 +164,8 @@ export const MODERN_BISTRO_STYLES = `
   .modern-bistro-menu .text-background { color: var(--mb-primary-fg); }
 `;
 
-export const MODERN_BISTRO_HERO_IMAGE = "/menu-templates/modern-bistro/hero-banner.png";
-export const MODERN_BISTRO_BRAND_AVATAR = "/menu-templates/modern-bistro/brand-avatar.png";
+export const MODERN_BISTRO_HERO_IMAGE = themeAssetUrl("modern-bistro", "hero-banner.png");
+export const MODERN_BISTRO_BRAND_AVATAR = themeAssetUrl("modern-bistro", "brand-avatar.png");
 
 export const MODERN_BISTRO_CATEGORY_MARKS = [
   "🔥",

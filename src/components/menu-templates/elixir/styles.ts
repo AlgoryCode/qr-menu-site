@@ -1,4 +1,5 @@
 import { ALGORY_MENU_FONT_FACE, ALGORY_MENU_SANS } from "@/components/menu-templates/shared/algory-fonts";
+import { themeAssetUrl } from "@/lib/theme-pack";
 
 export const ELIXIR_STYLES = `
   ${ALGORY_MENU_FONT_FACE}
@@ -146,6 +147,6 @@ export const ELIXIR_STYLES = `
   }
 `
 
-export const ELIXIR_HERO_IMAGE = "/menu-templates/elixir/hero.svg";
-export const ELIXIR_PANEL_BG = "/menu-templates/elixir/hero.svg";
+export const ELIXIR_HERO_IMAGE = themeAssetUrl("elixir", "hero.svg");
+export const ELIXIR_PANEL_BG = themeAssetUrl("elixir", "hero.svg");
 export const ELIXIR_CATEGORY_MARKS = ["01", "02", "03", "04", "05", "06", "07"] as const;
