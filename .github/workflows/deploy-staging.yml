@@ -1,0 +1,43 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy-staging:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Image Tag
+        run: echo "IMAGE_TAG=${GITHUB_SHA::7}" >> $GITHUB_ENV
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/algorycode/qr-menu-site:${{ env.IMAGE_TAG }}
+          build-args: |
+            APP_ENV=stage
+            API_BASE_URL=https://stage.qrapi.algorycode.com
+            MENU_ASSET_PREFIX=/menu-assets
+
+      - name: Staging Deployunu Tetikle
+        run: curl -fsSL "${{ secrets.COOLIFY_STAGING_WEBHOOK_URL }}"
