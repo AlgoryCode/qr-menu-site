@@ -1,0 +1,15 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      platforms:
+        - linux/amd64
+      args:
+        MENU_ASSET_PREFIX: /menu-assets
+    platform: linux/amd64
+    ports:
+      - "3002:3000"
+    env_file:
+      - .env.local
+    restart: unless-stopped
