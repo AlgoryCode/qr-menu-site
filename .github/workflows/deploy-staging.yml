@@ -37,6 +37,7 @@ jobs:
           build-args: |
             APP_ENV=stage
             API_BASE_URL=https://stage.qrapi.algorycode.com
+            QR_AGENT_BASE_URL=http://qr-agent:3200
             MENU_ASSET_PREFIX=/menu/menu-assets
             MENU_ASSET_REWRITE=/menu-assets
             MENU_PUBLIC_PATH_STRIP=1

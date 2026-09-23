@@ -13,6 +13,7 @@ import {
   type ChefChatMessage,
 } from "@/lib/chef/chef-chat-session";
 import { awaitMenuProductSession, chooseMenuCatalog } from "@/lib/chef/menu-product-session";
+import { menuApiPath } from "@/lib/menu-api-path";
 import type { ChefProductItem } from "@/lib/chef/chef-product-item";
 import type { ChefChatBadge } from "@/lib/chef/chef-chat-badges";
 import { stripProductListFromReply } from "@/lib/chef/strip-product-list-from-reply";
@@ -437,7 +438,7 @@ export function MenuChefChat({
     try {
       const stored = await awaitMenuProductSession(publicId);
       const catalog = chooseMenuCatalog(stored, visibleProducts);
-      const res = await fetch("/api/menu/chef/search", {
+      const res = await fetch(menuApiPath("/api/menu/chef/search"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ publicId, message: trimmed, conversationId, products: catalog }),
@@ -495,7 +496,7 @@ export function MenuChefChat({
     setMessages((prev) => [...prev, { id: nextId(), role: "user", text: badge.label }]);
     setLoading(true);
     try {
-      const res = await fetch("/api/menu/chef/badge-search", {
+      const res = await fetch(menuApiPath("/api/menu/chef/badge-search"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ publicId, badgeId: badge.id }),

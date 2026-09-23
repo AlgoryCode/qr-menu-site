@@ -61,6 +61,7 @@ export const QR_MCP_BASE_URL = resolveQrMcpBaseUrl();
 export const QR_MCP_API_KEY = process.env.QR_MCP_API_KEY?.trim() ?? "";
 
 function resolveQrAgentBaseUrl(): string {
+  if (process.env.NODE_ENV === "production") return "http://qr-agent:3200";
   const fromEnv = process.env.QR_AGENT_BASE_URL?.trim();
   if (fromEnv) return trimTrailingSlash(fromEnv);
   return "http://localhost:3200";
