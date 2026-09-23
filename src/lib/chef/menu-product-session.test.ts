@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MenuProductApiItem } from "@/lib/api";
 
 import {
+  chooseMenuCatalog,
   collectMenuProducts,
   ensureMenuProductSession,
   MENU_PRODUCT_SESSION_PAGE_SIZE,
@@ -84,5 +85,50 @@ describe("ensureMenuProductSession", () => {
     expect(stored[0]?.imageUrl).toBe("https://cdn.example/k.jpg");
     expect(storage.get(`algory_menu_products:${publicId}`)).toContain("https://cdn.example/k.jpg");
     expect(readMenuProductSession(publicId)?.[0]?.description).toBe("Fırın patlıcan");
+  });
+
+  it("uses the stored catalog when memory only has an empty list", () => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        storage.set(key, value);
+      },
+      removeItem: (key: string) => {
+        storage.delete(key);
+      },
+    });
+    const publicId = `shadow-${Date.now()}`;
+    const key = `algory_menu_products:${publicId}`;
+    storage.set(key, JSON.stringify({ products: [] }));
+    expect(readMenuProductSession(publicId)).toEqual([]);
+
+    storage.set(
+      key,
+      JSON.stringify({
+        products: [
+          {
+            productId: 460,
+            menuId: 11,
+            name: "Yarım Tavuk",
+            description: "90 gr",
+            subCategoryId: 152,
+            subCategoryName: "Tavuk",
+            mainCategoryName: "Ekmek Arası",
+            price: 150,
+            currency: "TRY",
+            imageUrl: null,
+            available: true,
+            tags: [],
+            allergens: [],
+          },
+        ],
+      }),
+    );
+
+    expect(readMenuProductSession(publicId)?.[0]?.name).toBe("Yarım Tavuk");
+    expect(chooseMenuCatalog([], [apiProduct({ productId: 460, name: "Yarım Tavuk" })])).toEqual([
+      expect.objectContaining({ productId: 460, name: "Yarım Tavuk" }),
+    ]);
   });
 });

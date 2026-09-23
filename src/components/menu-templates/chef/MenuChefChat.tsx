@@ -12,11 +12,11 @@ import {
   setChefChatSession,
   type ChefChatMessage,
 } from "@/lib/chef/chef-chat-session";
-import { awaitMenuProductSession } from "@/lib/chef/menu-product-session";
+import { awaitMenuProductSession, chooseMenuCatalog } from "@/lib/chef/menu-product-session";
 import type { ChefProductItem } from "@/lib/chef/chef-product-item";
 import type { ChefChatBadge } from "@/lib/chef/chef-chat-badges";
 import { stripProductListFromReply } from "@/lib/chef/strip-product-list-from-reply";
-import { useOrderingOptional } from "../shared";
+import { useMenuProductFeed, useOrderingOptional } from "../shared";
 
 import { MenuChefProductCard } from "./MenuChefProductCard";
 import { MenuChefQuickBadges } from "./MenuChefQuickBadges";
@@ -353,6 +353,7 @@ export function MenuChefChat({
   onClose,
 }: MenuChefChatProps) {
   const ordering = useOrderingOptional();
+  const { products: visibleProducts } = useMenuProductFeed();
   const saved = getChefChatSession(publicId);
   const [messages, setMessages] = useState<ChefChatMessage[]>(
     () => saved?.messages ?? [CHEF_WELCOME_MESSAGE],
@@ -434,7 +435,8 @@ export function MenuChefChat({
     setMessages((prev) => [...prev, { id: nextId(), role: "user", text: trimmed }]);
     setLoading(true);
     try {
-      const catalog = await awaitMenuProductSession(publicId);
+      const stored = await awaitMenuProductSession(publicId);
+      const catalog = chooseMenuCatalog(stored, visibleProducts);
       const res = await fetch("/api/menu/chef/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
