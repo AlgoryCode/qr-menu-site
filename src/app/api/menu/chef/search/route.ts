@@ -1,15 +1,9 @@
 import axios, { AxiosError } from "axios";
 import { NextResponse } from "next/server";
-import { z } from "zod";
 
+import { chefSearchBodySchema } from "@/lib/chef/catalog-chat-body";
 import { normalizeChefProducts } from "@/lib/chef/normalize-chef-products";
 import { QR_AGENT_BASE_URL } from "@/lib/config";
-
-const bodySchema = z.object({
-  publicId: z.string().trim().min(1).max(128),
-  message: z.string().trim().min(1).max(1000),
-  conversationId: z.string().trim().min(1).max(100).optional(),
-});
 
 type ChatTiming = {
   path: "agent";
@@ -34,7 +28,7 @@ export async function POST(req: Request) {
 
   try {
     const json = await req.json().catch(() => null);
-    const parsed = bodySchema.safeParse(json);
+    const parsed = chefSearchBodySchema.safeParse(json);
     if (!parsed.success) {
       return NextResponse.json(
         { message: "Validation failed", details: parsed.error.flatten() },
@@ -48,6 +42,7 @@ export async function POST(req: Request) {
         publicId: parsed.data.publicId,
         message: parsed.data.message,
         conversationId: parsed.data.conversationId,
+        products: parsed.data.products ?? [],
       },
       {
         headers: { "Content-Type": "application/json" },

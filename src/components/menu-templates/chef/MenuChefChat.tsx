@@ -12,6 +12,7 @@ import {
   setChefChatSession,
   type ChefChatMessage,
 } from "@/lib/chef/chef-chat-session";
+import { awaitMenuProductSession } from "@/lib/chef/menu-product-session";
 import type { ChefProductItem } from "@/lib/chef/chef-product-item";
 import type { ChefChatBadge } from "@/lib/chef/chef-chat-badges";
 import { stripProductListFromReply } from "@/lib/chef/strip-product-list-from-reply";
@@ -433,10 +434,11 @@ export function MenuChefChat({
     setMessages((prev) => [...prev, { id: nextId(), role: "user", text: trimmed }]);
     setLoading(true);
     try {
+      const catalog = await awaitMenuProductSession(publicId);
       const res = await fetch("/api/menu/chef/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ publicId, message: trimmed, conversationId }),
+        body: JSON.stringify({ publicId, message: trimmed, conversationId, products: catalog }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         reply?: string;

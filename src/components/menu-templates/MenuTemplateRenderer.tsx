@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo } from "react";
 
 import { useGoogleTranslateOptional } from "@/components/google-translate-provider";
+import { useMenuProductSession } from "@/hooks/use-menu-product-session";
 import { useIsPublicMenuCatalog } from "@/hooks/use-public-menu-navigation";
 import { useMenuVisitAnalytics } from "@/hooks/use-menu-visit-analytics";
 import {
@@ -105,6 +106,7 @@ function MenuShell({
   identifier,
   productPage = 0,
   productSize = 20,
+  productTotalElements = 0,
   productHasNext = false,
   categoryPage = 0,
   categorySize = 50,
@@ -114,6 +116,7 @@ function MenuShell({
   const analytics = useMenuVisitAnalytics(publicId);
   const { dir } = useMenuLocale();
   const catalog = useIsPublicMenuCatalog();
+  useMenuProductSession(publicId, productTotalElements, catalog);
 
   return (
     <PublicMenuThemeProvider themeId={themeId}>
