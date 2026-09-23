@@ -131,4 +131,48 @@ describe("ensureMenuProductSession", () => {
       expect.objectContaining({ productId: 460, name: "Yarım Tavuk" }),
     ]);
   });
+
+  it("sends the stored menu even when the chat publicId does not match the key", () => {
+    const rows = new Map<string, string>([
+      [
+        "algory_menu_products:other-menu",
+        JSON.stringify({
+          products: [
+            {
+              productId: 460,
+              menuId: 11,
+              name: "Yarım Tavuk",
+              description: "90 gr",
+              subCategoryId: 152,
+              subCategoryName: "Tavuk",
+              mainCategoryName: "Ekmek Arası",
+              price: 150,
+              currency: "TRY",
+              imageUrl: null,
+              available: true,
+              tags: [],
+              allergens: [],
+            },
+          ],
+        }),
+      ],
+    ]);
+    const keys = [...rows.keys()];
+    vi.stubGlobal("sessionStorage", {
+      get length() {
+        return keys.length;
+      },
+      key: (index: number) => keys[index] ?? null,
+      getItem: (key: string) => rows.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        rows.set(key, value);
+        if (!keys.includes(key)) keys.push(key);
+      },
+      removeItem: (key: string) => {
+        rows.delete(key);
+      },
+    });
+
+    expect(readMenuProductSession("chat-public-id")?.[0]?.name).toBe("Yarım Tavuk");
+  });
 });

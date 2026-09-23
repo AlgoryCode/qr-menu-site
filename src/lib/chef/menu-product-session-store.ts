@@ -4,8 +4,10 @@ export const MENU_PRODUCT_SESSION_LIMIT = 400;
 
 const memory = new Map<string, SessionMenuProduct[]>();
 
+const STORAGE_PREFIX = "algory_menu_products:";
+
 function storageKey(publicId: string): string {
-  return `algory_menu_products:${publicId}`;
+  return `${STORAGE_PREFIX}${publicId}`;
 }
 
 function readRaw(publicId: string): string | null {
@@ -33,12 +35,25 @@ function longerCatalog(
   return right.length > left.length ? right : left;
 }
 
+function readLongestStoredCatalog(): SessionMenuProduct[] | null {
+  if (typeof sessionStorage === "undefined" || !sessionStorage.length) return null;
+  let best: SessionMenuProduct[] | null = null;
+  for (let index = 0; index < sessionStorage.length; index += 1) {
+    const key = sessionStorage.key(index);
+    if (!key?.startsWith(STORAGE_PREFIX)) continue;
+    const parsed = parseStored(sessionStorage.getItem(key) ?? "");
+    if (!parsed || parsed.length === 0) continue;
+    if (!best || parsed.length > best.length) best = parsed;
+  }
+  return best;
+}
+
 export function readMenuProductSession(publicId: string): SessionMenuProduct[] | null {
   const fromMemory = memory.has(publicId) ? (memory.get(publicId) ?? []) : null;
   const raw = readRaw(publicId);
   const fromStorage = raw == null ? null : parseStored(raw);
-  const products = longerCatalog(fromMemory, fromStorage);
-  if (!products) return null;
+  const products = longerCatalog(longerCatalog(fromMemory, fromStorage), readLongestStoredCatalog());
+  if (!products || products.length === 0) return products;
   memory.set(publicId, products);
   return products;
 }
