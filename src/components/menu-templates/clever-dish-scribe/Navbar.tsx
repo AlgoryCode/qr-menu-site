@@ -36,7 +36,7 @@ export function CleverDishScribeNavbar({ menu }: CleverDishScribeNavbarProps) {
           <button
             type="button"
             onClick={() => {
-              go("landing");
+              go("menu");
               setOpen(false);
             }}
             className="absolute left-1/2 flex max-w-[min(100%,220px)] -translate-x-1/2 items-center gap-2"

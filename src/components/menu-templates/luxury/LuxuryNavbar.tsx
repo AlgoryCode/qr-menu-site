@@ -13,10 +13,9 @@ import { MenuLanguagePicker } from "../shared/MenuLanguagePicker";
 import { useOrderingOptional } from "../shared/ordering-context";
 
 const NAV_ITEMS: Array<{
-  key: "landing" | "menu";
+  key: "menu";
   label: string;
 }> = [
-  { key: "landing", label: "Ana sayfa" },
   { key: "menu", label: "Menü" },
 ];
 
@@ -50,7 +49,7 @@ function LuxuryNavbarInner({ menu, showNav = true }: LuxuryNavbarProps) {
         <button
           type="button"
           onClick={() => {
-            if (showNav) go("landing");
+            go("menu");
           }}
           className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2"
         >

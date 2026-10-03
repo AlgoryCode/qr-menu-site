@@ -1,6 +1,4 @@
-export const PUBLIC_MENU_CATALOG_VIEW = "menu";
-
-export type PublicMenuContentQuery = {
+export type PublicMenuQuery = {
   categoryId?: number;
   subCategoryId?: number;
   productId?: number;
@@ -8,7 +6,6 @@ export type PublicMenuContentQuery = {
 };
 
 export type PublicMenuNavKey =
-  | "landing"
   | "menu"
   | "reviews"
   | "reservation"
@@ -19,10 +16,6 @@ export type PublicMenuLandingPanel = Exclude<PublicMenuNavKey, "menu">;
 
 export function publicMenuPath(identifier: number | string) {
   return `/menu/${identifier}`;
-}
-
-export function publicMenuContentPath(identifier: number | string) {
-  return `/menu/${identifier}/content`;
 }
 
 export function publicMenuReviewsPath(identifier: number | string) {
@@ -58,7 +51,7 @@ function withQuery(path: string, params: URLSearchParams): string {
   return qs ? `${path}?${qs}` : path;
 }
 
-function catalogSearchParams(query: PublicMenuContentQuery = {}): URLSearchParams {
+function catalogSearchParams(query: PublicMenuQuery = {}): URLSearchParams {
   const params = new URLSearchParams();
   if (query.tableToken) params.set("t", query.tableToken);
   if (query.productId != null) params.set("productId", String(query.productId));
@@ -67,29 +60,17 @@ function catalogSearchParams(query: PublicMenuContentQuery = {}): URLSearchParam
   return params;
 }
 
-export function buildPublicMenuContentPath(
-  identifier: number | string,
-  query: PublicMenuContentQuery = {},
-): string {
-  return withQuery(publicMenuContentPath(identifier), catalogSearchParams(query));
-}
-
 export function buildPublicMenuCatalogPath(
   identifier: number | string,
-  query: PublicMenuContentQuery = {},
+  query: PublicMenuQuery = {},
 ): string {
-  if (query.tableToken) {
-    return buildPublicMenuContentPath(identifier, query);
-  }
-  const params = catalogSearchParams(query);
-  params.set("view", PUBLIC_MENU_CATALOG_VIEW);
-  return withQuery(publicMenuPath(identifier), params);
+  return withQuery(publicMenuPath(identifier), catalogSearchParams(query));
 }
 
 export function publicMenuActionHrefs(
   identifier: number | string,
   tableToken?: string,
-): Record<Exclude<PublicMenuNavKey, "landing">, string> {
+): Record<PublicMenuNavKey, string> {
   return {
     menu: buildPublicMenuCatalogPath(identifier, { tableToken }),
     reviews: publicMenuReviewsPath(identifier),
@@ -99,30 +80,12 @@ export function publicMenuActionHrefs(
   };
 }
 
-type SearchReader = {
-  get(name: string): string | null;
-};
-
-export function isPublicMenuCatalogSurface(
-  pathname: string,
-  searchParams: SearchReader,
-): boolean {
-  if (pathname.endsWith("/content")) return true;
-  if (searchParams.get("view") === PUBLIC_MENU_CATALOG_VIEW) return true;
-  if (searchParams.get("productId")) return true;
-  if (searchParams.get("categoryId")) return true;
-  if (searchParams.get("t")) return true;
-  return false;
-}
-
 export function publicMenuNavKeyFromPath(
   pathname: string,
-  searchParams: SearchReader,
 ): PublicMenuNavKey {
   if (pathname.endsWith("/yorumlar")) return "reviews";
   if (pathname.endsWith("/rezervasyon")) return "reservation";
   if (pathname.endsWith("/iletisim")) return "contact";
   if (pathname.endsWith("/geri-bildirim")) return "feedback";
-  if (isPublicMenuCatalogSurface(pathname, searchParams)) return "menu";
-  return "landing";
+  return "menu";
 }

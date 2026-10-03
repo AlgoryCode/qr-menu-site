@@ -22,7 +22,7 @@ type PublicMenuSatelliteScreenProps = {
   menu: MenuProfileApiItem;
   themeId: string;
   identifier: string;
-  panel: Exclude<PublicMenuLandingPanel, "landing">;
+  panel: PublicMenuLandingPanel;
 };
 
 function SatelliteBody({
@@ -46,7 +46,7 @@ function SatelliteBody({
           menu={menu}
           panel={panel}
           identifier={identifier}
-          onBackToLanding={() => go("landing")}
+          onBackToMenu={() => go("menu")}
           feedback={feedback.menu}
           reservationBackgroundUrl={theme.reservationBackgroundUrl}
           contactBackgroundUrl={theme.contactBackgroundUrl}

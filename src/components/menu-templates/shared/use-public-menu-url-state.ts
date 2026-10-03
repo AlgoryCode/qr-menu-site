@@ -3,10 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { PUBLIC_MENU_CATALOG_VIEW } from "@/lib/public-menu-paths";
-
 const TABLE_TOKEN_PARAM = "t";
-const CATALOG_VIEW_PARAM = "view";
 const CATEGORY_ID_PARAM = "categoryId";
 const SUB_CATEGORY_ID_PARAM = "subCategoryId";
 const PRODUCT_ID_PARAM = "productId";
@@ -66,9 +63,8 @@ export function parsePublicMenuViewFromSearchParams(
   return null;
 }
 
-function retainsSearchParam(key: string, value: string): boolean {
-  if (PRESERVED_PARAMS.has(key)) return true;
-  return key === CATALOG_VIEW_PARAM && value === PUBLIC_MENU_CATALOG_VIEW;
+function retainsSearchParam(key: string): boolean {
+  return PRESERVED_PARAMS.has(key);
 }
 
 export function buildSearchParamsForView(
@@ -79,7 +75,7 @@ export function buildSearchParamsForView(
   const next = new URLSearchParams();
 
   for (const [key, value] of current.entries()) {
-    if (retainsSearchParam(key, value)) {
+    if (retainsSearchParam(key)) {
       next.set(key, value);
     }
   }
@@ -146,7 +142,9 @@ export function usePublicMenuViewState<T extends PublicMenuUrlViewBase>(
   const skipViewToUrlSync = useRef(false);
   const urlSyncModeRef = useRef<UrlSyncMode>("push");
 
-  viewRef.current = view;
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
 
   useEffect(() => {
     const fromUrl =

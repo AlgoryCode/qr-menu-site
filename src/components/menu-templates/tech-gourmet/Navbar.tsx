@@ -42,7 +42,7 @@ export function TechGourmetNavbar({ menu }: TechGourmetNavbarProps) {
         <button
           type="button"
           onClick={() => {
-            go("landing");
+            go("menu");
             setOpen(false);
           }}
           className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2"

@@ -9,7 +9,6 @@ import type { PublicMenuLandingPanel } from "@/lib/public-menu-paths";
 import { ContactPanel } from "./ContactPanel";
 import { FeedbackForm } from "./FeedbackForm";
 import { GoogleReviewsPanel } from "./GoogleReviewsPanel";
-import { MenuLandingHub } from "./MenuLandingHub";
 import { MenuLandingPanelShell } from "./MenuLandingPanelShell";
 import { ReservationForm } from "./ReservationForm";
 
@@ -25,13 +24,8 @@ type MenuLandingScreensProps = {
   menu: MenuProfileApiItem;
   panel: PublicMenuLandingPanel;
   identifier: string;
-  onBackToLanding: () => void;
+  onBackToMenu: () => void;
   feedback: FeedbackControl;
-  tableToken?: string;
-  hubClassName?: string;
-  hubCardClassName?: string;
-  hubTitleClassName?: string;
-  hubSubtitleClassName?: string;
   panelClassName?: string;
   backClassName?: string;
   formClassName?: string;
@@ -68,13 +62,8 @@ export function MenuLandingScreens({
   menu,
   panel,
   identifier,
-  onBackToLanding,
+  onBackToMenu,
   feedback,
-  tableToken,
-  hubClassName,
-  hubCardClassName,
-  hubTitleClassName,
-  hubSubtitleClassName,
   panelClassName,
   backClassName,
   formClassName,
@@ -86,24 +75,8 @@ export function MenuLandingScreens({
   contactBackgroundUrl,
   feedbackBackgroundUrl,
 }: MenuLandingScreensProps) {
-  if (panel === "landing") {
-    return (
-      <MenuLandingHub
-        businessName={menu.businessName}
-        slogan={menu.slogan}
-        logoUrl={menu.logoUrl}
-        identifier={identifier}
-        tableToken={tableToken}
-        className={hubClassName}
-        cardClassName={hubCardClassName}
-        titleClassName={hubTitleClassName}
-        subtitleClassName={hubSubtitleClassName}
-      />
-    );
-  }
-
   const shell = (
-    <MenuLandingPanelShell onBack={onBackToLanding} className={panelClassName} backClassName={backClassName}>
+    <MenuLandingPanelShell onBack={onBackToMenu} className={panelClassName} backClassName={backClassName}>
       {panel === "reservation" ? (
         <ReservationForm
           publicId={menu.publicId ?? identifier}

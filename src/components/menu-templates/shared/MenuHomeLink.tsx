@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Home } from "lucide-react";
 
-import { buildPublicMenuContentPath, publicMenuPath } from "@/lib/public-menu-paths";
+import { buildPublicMenuCatalogPath } from "@/lib/public-menu-paths";
 import { cn } from "@/lib/utils";
 
 type MenuHomeLinkProps = {
@@ -22,9 +22,6 @@ export function MenuHomeLink({
 }: MenuHomeLinkProps) {
   const searchParams = useSearchParams();
   const tableToken = searchParams.get("t")?.trim() || undefined;
-  const href = tableToken
-    ? buildPublicMenuContentPath(qrId, { tableToken })
-    : publicMenuPath(qrId);
 
   if (onClick) {
     return (
@@ -42,7 +39,7 @@ export function MenuHomeLink({
 
   return (
     <Link
-      href={href}
+      href={buildPublicMenuCatalogPath(qrId, { tableToken })}
       className={cn("inline-flex items-center gap-1.5 text-sm", className)}
       aria-label={label}
     >

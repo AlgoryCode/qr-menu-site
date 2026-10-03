@@ -1,10 +1,8 @@
-import { redirect } from "next/navigation";
-
 import {
   loadPublicMenuPage,
   PublicMenuUnavailableOrCatalog,
 } from "@/lib/public-menu-page";
-import { buildPublicMenuContentPath, firstSearchParam } from "@/lib/public-menu-paths";
+import { firstSearchParam } from "@/lib/public-menu-paths";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +15,6 @@ export default async function PublicMenuEntryPage({
 }) {
   const { identifier } = await params;
   const query = await searchParams;
-  const tableToken = firstSearchParam(query.t);
-  if (tableToken) {
-    redirect(buildPublicMenuContentPath(identifier, { tableToken }));
-  }
-  const result = await loadPublicMenuPage(identifier);
+  const result = await loadPublicMenuPage(identifier, firstSearchParam(query.t));
   return <PublicMenuUnavailableOrCatalog result={result} />;
 }

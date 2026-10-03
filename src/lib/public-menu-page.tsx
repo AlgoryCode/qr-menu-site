@@ -56,7 +56,7 @@ export function PublicMenuUnavailableOrCatalog({
 
 export async function renderPublicMenuSatellite(
   identifier: string,
-  panel: Exclude<PublicMenuLandingPanel, "landing">,
+  panel: PublicMenuLandingPanel,
 ) {
   const result = await loadPublicMenuPage(identifier);
   if (result.status === "package_inactive") {

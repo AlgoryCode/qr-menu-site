@@ -1,6 +1,6 @@
 # qr-menu-site
 
-Public QR menü uygulaması. Misafir `/menu/{publicId}` ve `/menu/{publicId}/content` path'lerini bu servisten alır.
+Public QR menü uygulaması. Misafir menüye `/menu/{publicId}` path'i üzerinden erişir.
 
 Müşteri QR URL'leri değişmez. Aynı domain'de Traefik / Coolify path prefix ile yönlendirilir.
 

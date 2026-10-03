@@ -4,7 +4,6 @@ import { Suspense, useEffect, useMemo } from "react";
 
 import { useGoogleTranslateOptional } from "@/components/google-translate-provider";
 import { useMenuProductSession } from "@/hooks/use-menu-product-session";
-import { useIsPublicMenuCatalog } from "@/hooks/use-public-menu-navigation";
 import { useMenuVisitAnalytics } from "@/hooks/use-menu-visit-analytics";
 import {
   collectMenuProfileTexts,
@@ -26,7 +25,6 @@ import {
   MenuProductNavigatorProvider,
   OrderingProvider,
   PublicMenuDataProvider,
-  PublicMenuLandingSurface,
   PublicMenuThemeProvider,
   SharedMenuChrome,
   useMenuLocale,
@@ -42,7 +40,6 @@ function MenuTemplateBody({
   menu,
   themeId,
   analytics,
-  identifier,
 }: Omit<
   MenuTemplateRendererProps,
   | "products"
@@ -55,11 +52,10 @@ function MenuTemplateBody({
   | "categorySize"
   | "categoryTotalElements"
   | "categoryHasNext"
+  | "identifier"
 > & {
   analytics: ReturnType<typeof useMenuVisitAnalytics>;
-  identifier: string;
 }) {
-  const catalog = useIsPublicMenuCatalog();
   const { products } = useMenuProductFeed();
   const { categories } = useMenuCategoryFeed();
   const { Component } = getMenuTemplate(themeId);
@@ -77,14 +73,6 @@ function MenuTemplateBody({
     () => localizeMenuProfile(menu, dict, translate),
     [dict, menu, translate],
   );
-
-  if (!catalog) {
-    return (
-      <MenuThemeLayout themeId={themeId}>
-        <PublicMenuLandingSurface menu={localizedMenu} identifier={identifier} />
-      </MenuThemeLayout>
-    );
-  }
 
   return (
     <MenuThemeLayout themeId={themeId}>
@@ -115,8 +103,7 @@ function MenuShell({
   const publicId = identifier ?? menu.publicId ?? "";
   const analytics = useMenuVisitAnalytics(publicId);
   const { dir } = useMenuLocale();
-  const catalog = useIsPublicMenuCatalog();
-  useMenuProductSession(publicId, productTotalElements, catalog);
+  useMenuProductSession(publicId, productTotalElements);
 
   return (
     <PublicMenuThemeProvider themeId={themeId}>
@@ -141,11 +128,9 @@ function MenuShell({
                       menu={menu}
                       themeId={themeId}
                       analytics={analytics}
-                      identifier={publicId}
                     />
-                    {catalog ? <SharedMenuChrome publicId={publicId} /> : null}
-                    {catalog &&
-                    themeId !== "maison-noir" &&
+                    <SharedMenuChrome />
+                    {themeId !== "maison-noir" &&
                     themeId !== "modern-bistro" &&
                     themeId !== "kahve-sokagi" ? (
                       <MenuChefFab

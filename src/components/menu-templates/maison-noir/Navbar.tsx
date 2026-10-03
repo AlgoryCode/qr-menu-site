@@ -21,8 +21,7 @@ import { useMenuLocale } from "../shared/menu-locale";
 
 import { useCustomerAccountUi } from "../shared/CustomerAccountMenu";
 
-import { usePublicMenuNavigation } from "@/hooks/use-public-menu-navigation";
-import { buildPublicMenuContentPath, publicMenuPath } from "@/lib/public-menu-paths";
+import { buildPublicMenuCatalogPath } from "@/lib/public-menu-paths";
 
 import { useOrderingOptional } from "../shared/ordering-context";
 import { TableBadge } from "../shared/TableBadge";
@@ -67,11 +66,9 @@ type DrawerSection = "account" | null;
 
 export function MaisonNoirNavbar({ menu, onBrandClick }: MaisonNoirNavbarProps) {
   const searchParams = useSearchParams();
-  const tableToken = searchParams.get("t")?.trim() || undefined;
-  const { go, active } = usePublicMenuNavigation(menu.publicId ?? "");
-  const homePath = tableToken
-    ? buildPublicMenuContentPath(menu.publicId ?? "", { tableToken })
-    : publicMenuPath(menu.publicId ?? "");
+  const homePath = buildPublicMenuCatalogPath(menu.publicId ?? "", {
+    tableToken: searchParams.get("t")?.trim() || undefined,
+  });
 
   const ordering = useOrderingOptional();
   const { t } = useMenuLocale();
@@ -141,13 +138,9 @@ export function MaisonNoirNavbar({ menu, onBrandClick }: MaisonNoirNavbarProps) 
 
             <Link
               href={homePath}
-              onClick={(event) => {
+              onClick={() => {
                 onBrandClick?.();
                 closeDrawer();
-                if (active === "landing") {
-                  event.preventDefault();
-                  go("landing");
-                }
               }}
               className="pointer-events-auto absolute left-1/2 top-1/2 z-20 max-w-[min(52vw,12rem)] -translate-x-1/2 -translate-y-1/2 truncate text-center mn-type-brand text-[var(--mn-fg)] transition-colors hover:text-[var(--mn-primary)]"
             >

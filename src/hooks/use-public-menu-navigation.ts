@@ -3,20 +3,11 @@
 import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import type { MenuLandingAction } from "@/components/menu-templates/shared/menu-landing";
 import {
-  isPublicMenuCatalogSurface,
   publicMenuActionHrefs,
   publicMenuNavKeyFromPath,
-  publicMenuPath,
   type PublicMenuNavKey,
 } from "@/lib/public-menu-paths";
-
-export function useIsPublicMenuCatalog() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  return isPublicMenuCatalogSurface(pathname, searchParams);
-}
 
 function scrollOrPush(href: string, alreadyThere: boolean, router: { push: (url: string) => void }) {
   if (alreadyThere) {
@@ -35,23 +26,18 @@ export function usePublicMenuNavigation(identifier: number | string) {
     () => publicMenuActionHrefs(identifier, tableToken),
     [identifier, tableToken],
   );
-  const hubPath = publicMenuPath(identifier);
-  const active = useMemo(
-    (): PublicMenuNavKey => publicMenuNavKeyFromPath(pathname, searchParams),
-    [pathname, searchParams],
+  const active = useMemo<PublicMenuNavKey>(
+    () => publicMenuNavKeyFromPath(pathname),
+    [pathname],
   );
 
   const go = useCallback(
-    (key: "landing" | MenuLandingAction) => {
-      if (tableToken && (key === "landing" || key === "menu")) {
-        scrollOrPush(hrefs.menu, active === "menu", router);
-        return;
-      }
-      const next = key === "landing" ? hubPath : hrefs[key];
+    (key: PublicMenuNavKey) => {
+      const next = hrefs[key];
       scrollOrPush(next, active === key, router);
     },
-    [active, hrefs, hubPath, router, tableToken],
+    [active, hrefs, router],
   );
 
-  return { active, go, isContentRoute: active === "menu", landingPanel: active };
+  return { active, go };
 }

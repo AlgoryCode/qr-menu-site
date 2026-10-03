@@ -1,7 +1,7 @@
 import type { PublicMenuApiResponse } from "@/lib/api";
 import { buildPublicMenuUpstreamUrl } from "@/lib/public-menu-server-cache";
 import { permanentRedirect } from "next/navigation";
-import { buildPublicMenuContentPath, publicMenuPath } from "@/lib/public-menu-paths";
+import { buildPublicMenuCatalogPath } from "@/lib/public-menu-paths";
 
 const MENU_OWNER_PACKAGE_INACTIVE = "MENU_OWNER_PACKAGE_INACTIVE";
 
@@ -40,11 +40,7 @@ export async function fetchPublicMenu(
     if (!publicId) {
       return { status: "not_found" };
     }
-    permanentRedirect(
-      options?.tableToken
-        ? buildPublicMenuContentPath(publicId, { tableToken: options.tableToken })
-        : publicMenuPath(publicId),
-    );
+    permanentRedirect(buildPublicMenuCatalogPath(publicId, { tableToken: options?.tableToken }));
   }
 
   try {
