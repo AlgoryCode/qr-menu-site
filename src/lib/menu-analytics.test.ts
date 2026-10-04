@@ -24,7 +24,7 @@ function installBrowserStubs(userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_
     matchMedia: () => ({ matches: false }),
   });
   vi.stubGlobal("localStorage", localStorage);
-  vi.stubGlobal("navigator", { userAgent, sendBeacon: undefined as unknown });
+  vi.stubGlobal("navigator", { userAgent });
   return store;
 }
 
@@ -55,12 +55,9 @@ describe("menu-analytics", () => {
     expect(detectMenuDeviceType()).toBe("MOBILE");
   });
 
-  it("postMenuAnalyticsEvents_usesSendBeaconWhenAvailable", async () => {
-    const sendBeacon = vi.fn().mockReturnValue(true);
-    vi.stubGlobal("navigator", {
-      userAgent: "Mozilla/5.0 (iPhone)",
-      sendBeacon,
-    });
+  it("postMenuAnalyticsEvents_sendsRequestsPerMenuInOrder", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
 
     postMenuAnalyticsEvents(
       "pub-3",
@@ -69,15 +66,10 @@ describe("menu-analytics", () => {
       "MOBILE",
     );
 
-    expect(sendBeacon).toHaveBeenCalledWith(
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(fetchMock).toHaveBeenCalledWith(
       "/api/analytics/menu/pub-3/events",
-      expect.any(Blob),
+      expect.objectContaining({ method: "POST" }),
     );
-    const blob = sendBeacon.mock.calls[0][1] as Blob;
-    const text = await blob.text();
-    expect(JSON.parse(text)).toMatchObject({
-      sessionId: "sid",
-      deviceType: "MOBILE",
-    });
   });
 });

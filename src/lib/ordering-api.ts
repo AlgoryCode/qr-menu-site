@@ -1,3 +1,5 @@
+import { getOrCreateMenuSessionId, trackMenuAnalyticsEvent } from "./menu-analytics";
+
 export type TableSessionResponse = {
   sessionToken: string;
   tableId: number;
@@ -127,10 +129,10 @@ function sessionHeaders(sessionToken: string): HeadersInit {
 }
 
 export async function openTableSession(
-  identifier: string,
+  publicId: string,
   tableToken?: string | null,
 ): Promise<TableSessionResponse> {
-  const response = await fetch(`/api/menu/public/${encodeURIComponent(identifier)}/table-session`, {
+  const response = await fetch(`/api/menu/public/${encodeURIComponent(publicId)}/table-session`, {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },
     body: JSON.stringify(tableToken ? { tableToken } : {}),
@@ -142,8 +144,8 @@ export async function openTableSession(
   return data;
 }
 
-export async function getCart(identifier: string, sessionToken: string): Promise<OrderResponse> {
-  const response = await fetch(`/api/menu/public/${encodeURIComponent(identifier)}/cart`, {
+export async function getCart(publicId: string, sessionToken: string): Promise<OrderResponse> {
+  const response = await fetch(`/api/menu/public/${encodeURIComponent(publicId)}/cart`, {
     method: "GET",
     headers: sessionHeaders(sessionToken),
   });
@@ -155,22 +157,17 @@ export async function getCart(identifier: string, sessionToken: string): Promise
 }
 
 export async function putCart(
-  identifier: string,
+  publicId: string,
   sessionToken: string,
   payload: UpdateCartRequest,
 ): Promise<OrderResponse> {
-  const { getOrCreateMenuSessionId, trackMenuAnalyticsEvent } = await import("@/lib/menu-analytics");
-  const analyticsSessionId = getOrCreateMenuSessionId(identifier);
-  for (const item of payload.items ?? []) {
-    trackMenuAnalyticsEvent(identifier, "ADD_TO_CART", { productId: item.productId });
-  }
-  const response = await fetch(`/api/menu/public/${encodeURIComponent(identifier)}/cart`, {
+  const response = await fetch(`/api/menu/public/${encodeURIComponent(publicId)}/cart`, {
     method: "PUT",
     headers: {
       ...sessionHeaders(sessionToken),
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ ...payload, analyticsSessionId }),
+    body: JSON.stringify(payload),
   });
   const data = await parseJson<OrderResponse & { message?: string }>(response);
   if (!response.ok) {
@@ -180,14 +177,13 @@ export async function putCart(
 }
 
 export async function submitOrder(
-  identifier: string,
+  publicId: string,
   sessionToken: string,
 ): Promise<OrderResponse> {
-  const { getOrCreateMenuSessionId, trackMenuAnalyticsEvent } = await import("@/lib/menu-analytics");
-  const analyticsSessionId = getOrCreateMenuSessionId(identifier);
-  trackMenuAnalyticsEvent(identifier, "CHECKOUT_START");
+  const analyticsSessionId = getOrCreateMenuSessionId(publicId);
+  trackMenuAnalyticsEvent(publicId, "CHECKOUT_START");
   const response = await fetch(
-    `/api/menu/public/${encodeURIComponent(identifier)}/orders/submit`,
+    `/api/menu/public/${encodeURIComponent(publicId)}/orders/submit`,
     {
       method: "POST",
       headers: {
@@ -202,17 +198,17 @@ export async function submitOrder(
   if (!response.ok) {
     throw new OrderingApiError(response.status, data.message || "Sipariş gönderilemedi");
   }
-  trackMenuAnalyticsEvent(identifier, "ORDER_SUBMITTED");
+  trackMenuAnalyticsEvent(publicId, "ORDER_SUBMITTED");
   return data;
 }
 
 export async function getOrder(
-  identifier: string,
+  publicId: string,
   sessionToken: string,
   orderId: number | string,
 ): Promise<OrderResponse> {
   const response = await fetch(
-    `/api/menu/public/${encodeURIComponent(identifier)}/orders/${encodeURIComponent(String(orderId))}`,
+    `/api/menu/public/${encodeURIComponent(publicId)}/orders/${encodeURIComponent(String(orderId))}`,
     {
       method: "GET",
       headers: sessionHeaders(sessionToken),

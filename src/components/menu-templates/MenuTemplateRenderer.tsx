@@ -121,7 +121,7 @@ function MenuShell({
         >
           <MenuProductNavigatorProvider>
             <Suspense fallback={null}>
-              <OrderingProvider identifier={publicId} publicId={publicId}>
+              <OrderingProvider publicId={publicId}>
                 <CampaignProductIdsProvider identifier={publicId}>
                   <CustomerAccountMenu publicId={publicId}>
                     <MenuTemplateBody

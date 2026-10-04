@@ -26,6 +26,7 @@ import {
   submitOrder as submitOrderApi,
   type OrderResponse,
 } from "@/lib/ordering-api";
+import { trackMenuAnalyticsEvent } from "@/lib/menu-analytics";
 
 import { ProductOptionsSheet } from "./ProductOptionsSheet";
 
@@ -46,7 +47,6 @@ type LocalCartItem = {
 export const TABLE_INACTIVE_MESSAGE = "Bu masa şu anda hizmet vermemektedir";
 
 type OrderingContextValue = {
-  identifier: string;
   publicId: string;
   hasTableSession: boolean;
   tableName: string | null;
@@ -77,8 +77,8 @@ type OrderingContextValue = {
 
 const OrderingContext = createContext<OrderingContextValue | null>(null);
 
-function sessionStorageKey(identifier: string) {
-  return `${SESSION_STORAGE_PREFIX}${identifier}`;
+function sessionStorageKey(publicId: string) {
+  return `${SESSION_STORAGE_PREFIX}${publicId}`;
 }
 
 function toNumber(value: number | string | null | undefined): number {
@@ -91,12 +91,11 @@ function toNumber(value: number | string | null | undefined): number {
 }
 
 type OrderingProviderProps = {
-  identifier: string;
   publicId: string;
   children: ReactNode;
 };
 
-export function OrderingProvider({ identifier, publicId, children }: OrderingProviderProps) {
+export function OrderingProvider({ publicId, children }: OrderingProviderProps) {
   const searchParams = useSearchParams();
   const tableToken = searchParams.get("t")?.trim() || null;
 
@@ -144,7 +143,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
     (session: { sessionToken: string; tableName?: string | null; tableId?: number; expiresAt?: string | null }) => {
       if (typeof window === "undefined") return;
       sessionStorage.setItem(
-        sessionStorageKey(identifier),
+        sessionStorageKey(publicId),
         JSON.stringify({
           sessionToken: session.sessionToken,
           tableName: session.tableName,
@@ -154,12 +153,12 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
         }),
       );
     },
-    [identifier, tableToken],
+    [publicId, tableToken],
   );
 
   const ensureSession = useCallback(async () => {
     try {
-      const session = await openTableSession(identifier, tableToken);
+      const session = await openTableSession(publicId, tableToken);
       setSessionToken(session.sessionToken);
       setTableName(session.tableName);
       setTableInactive(false);
@@ -169,18 +168,18 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
       markSessionError(err);
       throw err;
     }
-  }, [identifier, markSessionError, persistSession, tableToken]);
+  }, [markSessionError, persistSession, publicId, tableToken]);
 
   const refreshCart = useCallback(async () => {
     if (!sessionToken) return;
     try {
-      const next = await getCart(identifier, sessionToken);
+      const next = await getCart(publicId, sessionToken);
       setCart(next);
       syncLocalFromCart(next);
     } catch {
       /* ignore */
     }
-  }, [identifier, sessionToken, syncLocalFromCart]);
+  }, [publicId, sessionToken, syncLocalFromCart]);
 
   useEffect(() => {
     let cancelled = false;
@@ -192,19 +191,19 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
       try {
         if (tableToken) {
           try {
-            const session = await openTableSession(identifier, tableToken);
+            const session = await openTableSession(publicId, tableToken);
             if (cancelled) return;
             setSessionToken(session.sessionToken);
             setTableName(session.tableName);
             persistSession(session);
-            const next = await getCart(identifier, session.sessionToken);
+            const next = await getCart(publicId, session.sessionToken);
             if (!cancelled) {
               setCart(next);
               syncLocalFromCart(next);
             }
           } catch (err) {
             if (typeof window !== "undefined") {
-              sessionStorage.removeItem(sessionStorageKey(identifier));
+              sessionStorage.removeItem(sessionStorageKey(publicId));
             }
             if (!cancelled) markSessionError(err);
           }
@@ -212,7 +211,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
         }
 
         if (typeof window !== "undefined") {
-          const raw = sessionStorage.getItem(sessionStorageKey(identifier));
+          const raw = sessionStorage.getItem(sessionStorageKey(publicId));
           if (raw) {
             try {
               const parsed = JSON.parse(raw) as {
@@ -223,7 +222,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
               if (parsed.sessionToken && !parsed.tableToken) {
                 setSessionToken(parsed.sessionToken);
                 setTableName(parsed.tableName ?? null);
-                const next = await getCart(identifier, parsed.sessionToken);
+                const next = await getCart(publicId, parsed.sessionToken);
                 if (!cancelled) {
                   setCart(next);
                   syncLocalFromCart(next);
@@ -231,7 +230,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
                 return;
               }
             } catch {
-              sessionStorage.removeItem(sessionStorageKey(identifier));
+              sessionStorage.removeItem(sessionStorageKey(publicId));
             }
           }
         }
@@ -249,7 +248,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
     return () => {
       cancelled = true;
     };
-  }, [identifier, markSessionError, persistSession, syncLocalFromCart, tableToken]);
+  }, [markSessionError, persistSession, publicId, syncLocalFromCart, tableToken]);
 
   const persistCart = useCallback(
     async (items: LocalCartItem[], nextNote: string, token: string) => {
@@ -266,12 +265,12 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
           })),
         ...(nextNote.trim() ? { note: nextNote.trim() } : {}),
       };
-      const next = await putCart(identifier, token, payload);
+      const next = await putCart(publicId, token, payload);
       setCart(next);
       syncLocalFromCart(next);
       return next;
     },
-    [identifier, syncLocalFromCart],
+    [publicId, syncLocalFromCart],
   );
 
   const addProduct = useCallback(
@@ -331,6 +330,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
 
       try {
         await persistWithToken(token);
+        trackMenuAnalyticsEvent(publicId, "ADD_TO_CART", { productId: product.productId });
         return null;
       } catch (err) {
         const expired =
@@ -354,7 +354,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
         return message;
       }
     },
-    [ensureSession, localItems, note, persistCart, refreshCart, sessionToken],
+    [ensureSession, localItems, note, persistCart, publicId, refreshCart, sessionToken],
   );
 
   const beginAddProduct = useCallback(
@@ -409,7 +409,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
       if (localItems.length > 0) {
         await persistCart(localItems, note, token);
       }
-      const order = await submitOrderApi(identifier, token);
+      const order = await submitOrderApi(publicId, token);
       setCart(null);
       setLocalItems([]);
       setNote("");
@@ -420,7 +420,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
     } finally {
       setSubmitting(false);
     }
-  }, [ensureSession, identifier, localItems, note, persistCart, sessionToken]);
+  }, [ensureSession, localItems, note, persistCart, publicId, sessionToken]);
 
   const cartCount = useMemo(
     () => localItems.reduce((sum, item) => sum + item.quantity, 0),
@@ -433,11 +433,10 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
       (sum, item) => sum + toNumber(item.unitPrice) * item.quantity,
       0,
     );
-  }, [cart?.totalAmount, localItems]);
+  }, [cart, localItems]);
 
   const value = useMemo<OrderingContextValue>(
     () => ({
-      identifier,
       publicId,
       hasTableSession: Boolean(sessionToken) && bootstrapped,
       tableName,
@@ -469,7 +468,6 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
       cartOpen,
       cartTotal,
       error,
-      identifier,
       loading,
       localItems,
       publicId,

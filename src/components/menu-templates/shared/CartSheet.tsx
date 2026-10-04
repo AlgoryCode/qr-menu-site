@@ -20,7 +20,7 @@ import { usePublicMenuTheme } from "./public-menu-theme";
 
 export function CartSheet() {
   const {
-    identifier,
+    publicId,
     sessionToken,
     cartOpen,
     setCartOpen,
@@ -113,7 +113,7 @@ export function CartSheet() {
           )}
 
           <CampaignCartPreview
-            identifier={identifier}
+            identifier={publicId}
             items={localItems.map((item) => ({
               productId: item.productId,
               quantity: item.quantity,
@@ -162,7 +162,7 @@ export function CartSheet() {
     {successId != null ? (
       <OrderSuccessOverlay
         orderId={successId}
-        identifier={identifier}
+        identifier={publicId}
         sessionToken={sessionToken}
         onDone={dismissSuccess}
       />
