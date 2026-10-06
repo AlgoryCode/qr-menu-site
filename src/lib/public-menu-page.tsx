@@ -2,8 +2,13 @@ import { MenuTemplateRenderer } from "@/components/menu-templates/MenuTemplateRe
 import { PublicMenuSatelliteScreen } from "@/components/menu-templates/shared/PublicMenuSatelliteScreen";
 import MenuUnavailableView from "@/components/menu-templates/MenuUnavailableView";
 import { fetchPublicMenu } from "@/lib/public-menu-fetch";
+import { isVenscoffeeMenu, VENS_COFFEE_THEME_ID } from "@/lib/petek-waffle-preview";
 import type { PublicMenuLandingPanel } from "@/lib/public-menu-paths";
 import { notFound } from "next/navigation";
+
+function resolvePublicThemeId(menu: { businessName: string }, themeId: string) {
+  return isVenscoffeeMenu(menu) ? VENS_COFFEE_THEME_ID : themeId;
+}
 
 export async function loadPublicMenuPage(
   identifier: string,
@@ -29,7 +34,7 @@ export function PublicMenuCatalogView({
       menu={result.data.menu}
       products={result.data.products}
       categories={result.data.categories ?? []}
-      themeId={result.data.themeId}
+      themeId={resolvePublicThemeId(result.data.menu, result.data.themeId)}
       identifier={result.publicId}
       productPage={result.data.productPage ?? 0}
       productSize={result.data.productSize ?? 20}
@@ -65,7 +70,7 @@ export async function renderPublicMenuSatellite(
   return (
     <PublicMenuSatelliteScreen
       menu={result.data.menu}
-      themeId={result.data.themeId}
+      themeId={resolvePublicThemeId(result.data.menu, result.data.themeId)}
       identifier={result.publicId}
       panel={panel}
     />

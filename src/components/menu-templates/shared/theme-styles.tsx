@@ -10,6 +10,7 @@ import { LUCITE_STYLES } from "../lucite-gris/styles";
 import { LUXURY_STYLES } from "../luxury/styles";
 import { MAISON_NOIR_STYLES } from "../maison-noir/styles";
 import { MODERN_BISTRO_STYLES } from "../modern-bistro/styles";
+import { PETEK_WAFFLE_STYLES } from "../petek-waffle/styles";
 import { PETITE_STYLES } from "../petite-patisserie/styles";
 import { RUBRIC_STYLES } from "../rubric/styles";
 import { TECH_GOURMET_STYLES } from "../tech-gourmet/styles";
@@ -28,6 +29,8 @@ const THEME_STYLES = {
   "maison-noir": MAISON_NOIR_STYLES,
   "kahve-sokagi": KAHVE_SOKAGI_STYLES,
   "lilas-doux": LILAS_DOUX_STYLES,
+  "petek-waffle": PETEK_WAFFLE_STYLES,
+  "vens-coffee": PETEK_WAFFLE_STYLES,
 } as const;
 
 export function themeStylesFor(themeId: string): string {

@@ -102,24 +102,26 @@ export function MenuChefProductCard({ item, onOpened }: MenuChefProductCardProps
       </Popover>
       {canAddToOrder && ordering ? (
         <div className="space-y-1 px-2 pb-2">
+          <div className="flex justify-end">
           <button
             type="button"
             disabled={addBusy || ordering.loading}
+            aria-label={addLabel}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
               void handleAddToOrder();
             }}
-            className="inline-flex w-full items-center justify-center gap-1 rounded-[0.65rem] bg-[#1c2824] px-2 py-1.5 text-[11px] font-medium leading-none tracking-[-0.01em] text-white transition hover:bg-[#2a3833] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 bg-[#d93f6b] text-white shadow-[0_6px_14px_rgba(217,63,107,0.38)] transition hover:bg-[#b92d58] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {addBusy || ordering.loading ? (
-              <Loader2 className="h-3 w-3 animate-spin" strokeWidth={2.25} />
+              <Loader2 className="h-[18px] w-[18px] animate-spin" strokeWidth={2.25} />
             ) : (
-              <Plus className="h-3 w-3" strokeWidth={2.25} />
+              <Plus className="h-[18px] w-[18px]" strokeWidth={2.25} />
             )}
-            {addLabel}
           </button>
+          </div>
           {errorText ? (
             <p className="px-0.5 text-[10px] leading-snug text-[#b42318]">{errorText}</p>
           ) : null}

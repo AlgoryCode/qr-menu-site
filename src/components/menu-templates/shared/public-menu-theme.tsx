@@ -15,6 +15,7 @@ import { MODERN_BISTRO_CATEGORY_MARKS } from "../modern-bistro/styles";
 import { TECH_GOURMET_CATEGORY_MARKS } from "../tech-gourmet/styles";
 import { LILAS_DOUX_CATEGORY_MARKS } from "../lilas-doux/styles";
 import { KAHVE_SOKAGI_CATEGORY_MARKS } from "../kahve-sokagi/styles";
+import { PETEK_WAFFLE_CATEGORY_MARKS } from "../petek-waffle/styles";
 import { ThemeStyles } from "./theme-styles";
 
 export type PublicMenuThemeId =
@@ -30,7 +31,9 @@ export type PublicMenuThemeId =
   | "clever-dish-scribe"
   | "maison-noir"
   | "kahve-sokagi"
-  | "lilas-doux";
+  | "lilas-doux"
+  | "petek-waffle"
+  | "vens-coffee";
 
 export type PublicMenuThemeLayout = "classic" | "editorial" | "elixir";
 export type PublicMenuHeroLogoPlacement = "center" | "start";
@@ -261,6 +264,28 @@ const LILAS_DOUX_CHROME: PublicMenuThemeChrome = {
   categoryMarks: LILAS_DOUX_CATEGORY_MARKS,
 };
 
+const PETEK_WAFFLE_CHROME: PublicMenuThemeChrome = {
+  id: "petek-waffle",
+  layout: "classic",
+  rootClassName: "petek-waffle-menu",
+  footerKicker: "Petek Waffle",
+  defaultSlogan: "Siparişte hamurdan pişirilir, sıcak gelir.",
+  heroImage: "",
+  heroLogoPlacement: "center",
+  productThumb: "icon",
+  reservationBackgroundUrl: "",
+  contactBackgroundUrl: "",
+  feedbackBackgroundUrl: "",
+  loadingBg: "#fff3f5",
+  categoryMarks: PETEK_WAFFLE_CATEGORY_MARKS,
+};
+
+const VENS_COFFEE_CHROME: PublicMenuThemeChrome = {
+  ...PETEK_WAFFLE_CHROME,
+  id: "vens-coffee",
+  footerKicker: "Vens Coffee",
+};
+
 const CHROME_BY_ID: Record<PublicMenuThemeId, PublicMenuThemeChrome> = {
   luxury: LUXURY_CHROME,
   "petite-patisserie": PETITE_CHROME,
@@ -275,6 +300,8 @@ const CHROME_BY_ID: Record<PublicMenuThemeId, PublicMenuThemeChrome> = {
   "maison-noir": MAISON_NOIR_CHROME,
   "kahve-sokagi": KAHVE_SOKAGI_CHROME,
   "lilas-doux": LILAS_DOUX_CHROME,
+  "petek-waffle": PETEK_WAFFLE_CHROME,
+  "vens-coffee": VENS_COFFEE_CHROME,
 };
 
 export function getPublicMenuThemeChrome(themeId: string): PublicMenuThemeChrome {

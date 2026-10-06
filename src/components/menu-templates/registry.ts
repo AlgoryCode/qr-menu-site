@@ -5,7 +5,9 @@ import { KahveSokagiMenuTemplate } from "./kahve-sokagi";
 import { LuxuryMenuTemplate } from "./luxury";
 import { MaisonNoirMenuTemplate } from "./maison-noir";
 import { ModernBistroMenuTemplate } from "./modern-bistro";
+import { PetekWaffleMenuTemplate } from "./petek-waffle";
 import { TechGourmetMenuTemplate } from "./tech-gourmet";
+import { VensCoffeeMenuTemplate } from "./vens-coffee";
 import type { MenuTemplateProps } from "./types";
 
 export type MenuTemplateDefinition = {
@@ -93,6 +95,18 @@ export const MENU_TEMPLATES = [
     name: "Lilas Doux",
     previewClassName: "bg-[#fbf7fb] text-[#e0117a]",
     Component: ModernBistroMenuTemplate,
+  },
+  {
+    id: "petek-waffle",
+    name: "Petek Waffle",
+    previewClassName: "bg-[#fff3f5] text-[#d93f6b]",
+    Component: PetekWaffleMenuTemplate,
+  },
+  {
+    id: "vens-coffee",
+    name: "Vens Coffee",
+    previewClassName: "bg-[#fff3f5] text-[#d93f6b]",
+    Component: VensCoffeeMenuTemplate,
   },
 ] as const satisfies readonly MenuTemplateDefinition[];
 
