@@ -43,10 +43,11 @@ const LOCAL_AUTH_BASE = "http://localhost:8080";
 const AUTH_ROUTES = {
   login: "/api/v1/auth/login",
   register: "/api/v1/auth/register",
-  demoRegister: "/api/v1/auth/register",
+  demoLogin: "/api/v1/auth/demo/login",
+  demoRegister: "/api/v1/auth/demo/register",
   demoProvision: "/api/v1/auth/register",
   demoStatus: "/api/v1/auth/access",
-  demoUsernameAvailable: "/api/v1/auth/register",
+  demoUsernameAvailable: "/api/v1/auth/demo/register",
   refresh: "/api/v1/auth/tokens/refresh",
   logout: "/api/v1/auth/tokens/revoke",
   googleAuthorize: "/api/v1/auth/google/authorize",
