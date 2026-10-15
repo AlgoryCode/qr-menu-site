@@ -51,3 +51,49 @@ jobs:
         run: |
           curl -fsSL "http://185.184.210.52:8000/api/v1/deploy?uuid=v7fs6w8rcvv1ol202vcjw4zn&force=false" \
             -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
+
+      - name: Production (qr.algorycode.com) image tag + deploy
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          set -euo pipefail
+          export APPS_JSON
+          APPS_JSON=$(curl -fsSL "http://185.184.210.52:8000/api/v1/applications" \
+            -H "Authorization: Bearer ${COOLIFY_TOKEN}")
+          PROD_UUID=$(python3 - <<'PY'
+          import json, os, sys
+          raw = os.environ.get("APPS_JSON", "[]")
+          try:
+              payload = json.loads(raw)
+          except json.JSONDecodeError:
+              sys.exit(0)
+          apps = payload if isinstance(payload, list) else payload.get("data") or payload.get("applications") or []
+          def fqdn(app):
+              return str(app.get("fqdn") or app.get("fqdn_preview") or "").lower()
+          candidates = []
+          for app in apps:
+              if not isinstance(app, dict):
+                  continue
+              f = fqdn(app)
+              if "qr-menu-site" not in f and "menu-site" not in f and "qr.algorycode.com" not in f:
+                  blob = " ".join(str(app.get(k) or "") for k in ("name", "description", "git_repository")).lower()
+                  if "qr-menu-site" not in blob and "menu-site" not in blob:
+                      continue
+              if "qr.algorycode.com" in f and "stage." not in f:
+                  candidates.append(app)
+          if not candidates:
+              sys.exit(0)
+          print(str(candidates[0].get("uuid") or ""))
+          PY
+          )
+          if [ -z "${PROD_UUID}" ]; then
+            echo "No production Coolify app matched qr.algorycode.com; skipping prod deploy."
+            exit 0
+          fi
+          echo "Production Coolify uuid: ${PROD_UUID}"
+          curl -f -X PATCH "http://185.184.210.52:8000/api/v1/applications/${PROD_UUID}" \
+            -H "Authorization: Bearer ${COOLIFY_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"docker_registry_image_name\": \"${{ env.IMAGE_BASE }}\", \"docker_registry_image_tag\": \"${{ env.IMAGE_TAG }}\"}"
+          curl -fsSL "http://185.184.210.52:8000/api/v1/deploy?uuid=${PROD_UUID}&force=true" \
+            -H "Authorization: Bearer ${COOLIFY_TOKEN}"
