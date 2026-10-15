@@ -14,7 +14,7 @@ import {
 } from "@/lib/menu-guest-defaults";
 
 import { MenuThemeManager } from "./MenuThemeManager";
-import { MenuChefFab } from "./chef";
+import { MenuChefFab } from "@/themes/chef";
 import { resolveMenuThemeId } from "./registry";
 import {
   CustomerAccountMenu,
@@ -25,12 +25,13 @@ import {
   OrderingProvider,
   PublicMenuDataProvider,
   PublicMenuThemeProvider,
+  MenuThemePackProvider,
   CartSheetHostProvider,
   SharedMenuChrome,
   useMenuLocale,
   useMenuProductFeed,
   useMenuCategoryFeed,
-} from "./shared";
+} from "@/themes/shared";
 import type { MenuTemplateRendererProps } from "./types";
 import { GoogleTranslateProvider } from "@/components/google-translate-provider";
 
@@ -104,6 +105,7 @@ function MenuShell({
 
   return (
     <PublicMenuThemeProvider themeId={resolvedThemeId}>
+      <MenuThemePackProvider themeCode={resolvedThemeId}>
       <div dir={dir}>
         <PublicMenuDataProvider
           initialCategories={categories}
@@ -145,6 +147,7 @@ function MenuShell({
           </MenuProductNavigatorProvider>
         </PublicMenuDataProvider>
       </div>
+      </MenuThemePackProvider>
     </PublicMenuThemeProvider>
   );
 }

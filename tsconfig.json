@@ -25,6 +25,18 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@/themes/*": [
+        "./themes/*"
+      ],
+      "@/themes": [
+        "./themes"
+      ],
+      "@/components/menu-templates/shared/*": [
+        "./themes/shared/*"
+      ],
+      "@/components/menu-templates/chef/*": [
+        "./themes/chef/*"
       ]
     },
     "strictNullChecks": true

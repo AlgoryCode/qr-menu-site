@@ -83,6 +83,46 @@ function resolveAppUrl(): string {
 
 export const API_BASE_URL = resolveApiBaseUrl();
 
+/**
+ * Seaweed/S3 bucket adı (qr-service `STORAGE_BUCKET`).
+ * Ürün görselleri: `menus/{menuId}/…` — tema statikleri: `themes/{code}/v1/…`
+ */
+export const PRODUCT_IMAGES_BUCKET = "qr-product-images";
+
+/** Bucket içindeki tema klasörü (object key prefix). */
+export const MENU_THEME_STORAGE_FOLDER = "themes";
+
+export const MENU_THEME_PACK_VERSION = "v1";
+
+/** qr-service `STORAGE_S3_ENDPOINT` (yazma sunucu tarafında; menü sitesi yalnızca public okur). */
+export const PRODUCT_IMAGES_S3_ENDPOINT = "https://images.algorycode.com";
+
+const LOCAL_PRODUCT_IMAGES_PUBLIC_BASE = `http://localhost:8888/buckets/${PRODUCT_IMAGES_BUCKET}`;
+
+/** qr-service `STORAGE_PUBLIC_BASE_URL` — tema: …/themes/{code}/v1/… */
+export const REMOTE_PRODUCT_IMAGES_PUBLIC_BASE = `${PRODUCT_IMAGES_S3_ENDPOINT}/${PRODUCT_IMAGES_BUCKET}`;
+
+function resolveProductImagesPublicBaseUrl(): string {
+  try {
+    const apiHost = new URL(API_BASE_URL).hostname.toLowerCase();
+    if (apiHost.includes("localhost") || apiHost === "127.0.0.1") {
+      return LOCAL_PRODUCT_IMAGES_PUBLIC_BASE;
+    }
+  } catch {
+    // fall through
+  }
+
+  return REMOTE_PRODUCT_IMAGES_PUBLIC_BASE;
+}
+
+/** Tema + ürün görsellerinin public okuma adresi (bucket kökü). */
+export const PRODUCT_IMAGES_PUBLIC_BASE_URL = resolveProductImagesPublicBaseUrl();
+
+/** Local Filer yokken `public/themes` fallback (yalnızca geliştirme). */
+export function preferLocalThemeMediaFallback(): boolean {
+  return PRODUCT_IMAGES_PUBLIC_BASE_URL === LOCAL_PRODUCT_IMAGES_PUBLIC_BASE;
+}
+
 export const AUTH_BASE_URL = resolveAuthBaseUrl();
 
 export const PUBLIC_API_BASE_URL = resolvePublicApiBaseUrl();

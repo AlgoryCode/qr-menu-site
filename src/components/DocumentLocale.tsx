@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { useMenuLocale } from "@/components/menu-templates/shared/menu-locale";
+import { useMenuLocale } from "@/themes/shared/menu-locale";
 
 export function DocumentLocale() {
   const { locale, dir } = useMenuLocale();

@@ -9,8 +9,20 @@ export default defineConfig({
     },
   },
   resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
+    alias: [
+      {
+        find: /^@\/themes\/(.+)/,
+        replacement: `${path.resolve(__dirname, "./themes")}/$1`,
+      },
+      {
+        find: "@/components/menu-templates/shared",
+        replacement: path.resolve(__dirname, "./themes/shared"),
+      },
+      {
+        find: "@/components/menu-templates/chef",
+        replacement: path.resolve(__dirname, "./themes/chef"),
+      },
+      { find: "@", replacement: path.resolve(__dirname, "./src") },
+    ],
   },
 });

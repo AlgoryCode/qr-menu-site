@@ -7,8 +7,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { DocumentLocale } from "@/components/DocumentLocale";
-import { MenuLocaleProvider } from "@/components/menu-templates/shared/menu-locale";
-import { MenuCurrencyProvider } from "@/components/menu-templates/shared/menu-currency";
+import { MenuLocaleProvider } from "@/themes/shared/menu-locale";
+import { MenuCurrencyProvider } from "@/themes/shared/menu-currency";
 
 interface ProvidersProps {
   children: ReactNode;

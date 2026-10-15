@@ -3,8 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 3000",
-    "build": "next build --webpack",
+    "sync:theme-public": "node scripts/sync-theme-public.mjs",
+    "seaweed:upload-themes": "node scripts/seaweed-upload-theme-public.mjs",
+    "dev": "npm run sync:theme-public && next dev --port 3000",
+    "build": "npm run sync:theme-public && next build --webpack",
     "start": "next start --port 3000",
     "build:start:local": "cross-env API_BASE_URL=http://localhost:8055 next build --webpack && cross-env API_BASE_URL=http://localhost:8055 next start --port 3000",
     "start:local": "cross-env API_BASE_URL=http://localhost:8055 next dev --port 3000",

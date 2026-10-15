@@ -19,7 +19,7 @@ import {
   PublicMenuThemeProvider,
   useMenuCategoryFeed,
   useMenuProductFeed,
-} from "./shared";
+} from "@/themes/shared";
 
 type MenuThemePreviewDialogProps = {
   themeId: string;
@@ -61,7 +61,6 @@ export function MenuThemePreviewDialog({
           {open ? (
             <PublicMenuDataProvider
               key={themeId}
-              publicId={MENU_THEME_PREVIEW_MENU.publicId ?? "preview"}
               initialCategories={MENU_THEME_PREVIEW_CATEGORIES}
               initialProducts={MENU_THEME_PREVIEW_PRODUCTS}
             >

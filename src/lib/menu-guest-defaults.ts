@@ -1,5 +1,5 @@
 import type { MenuDisplayCurrency } from "@/lib/menu-exchange-rates";
-import type { MenuLocaleCode } from "@/components/menu-templates/shared/menu-locale";
+import type { MenuLocaleCode } from "@/themes/shared/menu-locale";
 
 export type MenuGuestDefaults = {
   locale: MenuLocaleCode;

@@ -9,6 +9,21 @@ const nextConfig: NextConfig = {
         destination: "/menu/:publicId",
         permanent: true,
       },
+      {
+        source: "/menu-templates/petek-waffle/:path*",
+        destination: "/themes/premium/petek-waffle/:path*",
+        permanent: false,
+      },
+      {
+        source: "/menu-templates/vens-coffee/:path*",
+        destination: "/themes/premium/vens-coffee/:path*",
+        permanent: false,
+      },
+      {
+        source: "/menu-templates/:theme/:path*",
+        destination: "/themes/free/:theme/:path*",
+        permanent: false,
+      },
     ];
   },
 };
