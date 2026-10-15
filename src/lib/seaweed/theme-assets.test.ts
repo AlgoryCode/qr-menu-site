@@ -19,6 +19,26 @@ describe("resolveMenuThemeMediaUrl", () => {
     ).toBe("/themes/free/kahve-sokagi/yerli-uretim.png");
   });
 
+  it("uses legacy MENU_ASSET_PREFIX path when configured", async () => {
+    vi.resetModules();
+    vi.stubEnv("MENU_ASSET_PREFIX", "/menu/menu-assets");
+    vi.doMock("@/lib/config", () => ({
+      preferLocalThemeMediaFallback: () => false,
+      PRODUCT_IMAGES_PUBLIC_BASE_URL: "https://cdn.example/qr-product-images",
+      MENU_THEME_STORAGE_FOLDER: "themes",
+      MENU_THEME_PACK_VERSION: "v1",
+    }));
+
+    const { resolveMenuThemeMediaUrl } = await import("./theme-assets");
+    expect(
+      resolveMenuThemeMediaUrl({
+        themeCode: "kahve-sokagi",
+        fileName: "logo.png",
+      }),
+    ).toBe("/menu/menu-assets/themes/kahve-sokagi/v1/logo.png");
+    vi.unstubAllEnvs();
+  });
+
   it("respects theme tier in local path", async () => {
     vi.resetModules();
     vi.doMock("@/lib/config", () => ({

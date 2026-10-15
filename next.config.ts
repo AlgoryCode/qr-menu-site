@@ -5,16 +5,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: "/menu/menu-assets/themes/:theme/v1/:file",
-        destination: "/themes/free/:theme/:file",
-        permanent: false,
-      },
-      {
-        source: "/menu-assets/themes/:theme/v1/:file",
-        destination: "/themes/free/:theme/:file",
-        permanent: false,
-      },
-      {
         source: "/menu/:publicId/content",
         destination: "/menu/:publicId",
         permanent: true,

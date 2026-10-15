@@ -13,8 +13,20 @@ import {
 } from "./config";
 import { menuThemePackObjectKey } from "./object-keys";
 
+function readMenuAssetPrefix(): string {
+  const fromEnv =
+    process.env.NEXT_PUBLIC_MENU_ASSET_PREFIX?.trim() ||
+    process.env.MENU_ASSET_PREFIX?.trim() ||
+    "";
+  return fromEnv.replace(/\/$/, "");
+}
+
 function localThemePublicAssetUrl(tier: ThemeTier, themeCode: string, fileName: string): string {
   const normalized = fileName.replace(/^\/+/, "");
+  const prefix = readMenuAssetPrefix();
+  if (prefix) {
+    return `${prefix}/themes/${themeCode}/${DEFAULT_THEME_PACK_VERSION}/${normalized}`;
+  }
   return `/themes/${tier}/${themeCode}/${normalized}`;
 }
 
