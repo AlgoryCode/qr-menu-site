@@ -2,9 +2,16 @@ import axios from "axios";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { DEFAULT_CHEF_CHAT_BADGES, type ChefChatBadgeFilter } from "@/lib/chef/chef-chat-badges";
-import { mapMenuProductToChefItem } from "@/lib/chef/map-menu-product-to-chef-item";
-import { normalizeChefProducts } from "@/lib/chef/normalize-chef-products";
+import { isUpsellBadgeId, upsellBadgeId, type MenuCourseRole } from "@/lib/chef/chef-cart-coach";
+import { getChefChatPublicConfig } from "@/lib/chef/chef-chat-public-config";
+import type { ChefChatBadge } from "@/lib/chef/chef-chat-badges";
+import { mergeReplyWithPersuasion } from "@/lib/chef/chef-recommendation-copy";
+import { fetchPublicMenuProducts } from "@/lib/chef/fetch-public-menu-products-server";
+import { hydrateChefProductsForPublicMenu } from "@/lib/chef/hydrate-chef-products-server";
+import { isChefBadgeHybridAgentEnabled } from "@/lib/chef/chef-funnel-flags";
+import { refineChefBadgeProductsWithAgent } from "@/lib/chef/refine-chef-badge-with-agent";
+import { rankChefRecommendations } from "@/lib/chef/rank-chef-recommendations";
+import { selectProductsForChefBadgeFilter } from "@/lib/chef/resolve-chef-badge-products";
 import type { MenuProductApiItem } from "@/lib/api";
 import { API_BASE_URL } from "@/lib/config";
 
@@ -13,29 +20,14 @@ const MAX_PRODUCTS = 10;
 const bodySchema = z.object({
   publicId: z.string().trim().min(1).max(128),
   badgeId: z.string().trim().min(1).max(64),
+  recentlyShownProductIds: z.array(z.number().int().positive()).max(60).optional(),
+  locale: z.enum(["tr", "en", "ru", "ar"]).optional(),
+  userQuery: z.string().trim().max(500).optional(),
 });
 
 type ProductPageResponse = {
   content?: MenuProductApiItem[];
 };
-
-function resolveBadgeFilter(badgeId: string): ChefChatBadgeFilter | null {
-  const badge = DEFAULT_CHEF_CHAT_BADGES.find((entry) => entry.id === badgeId);
-  return badge?.filter ?? null;
-}
-
-function ratingScore(product: MenuProductApiItem): number {
-  const avg =
-    typeof product.ratingAvg === "number"
-      ? product.ratingAvg
-      : Number(product.ratingAvg ?? 0);
-  const count =
-    typeof product.ratingCount === "number"
-      ? product.ratingCount
-      : Number(product.ratingCount ?? 0);
-  if (!Number.isFinite(avg) || !Number.isFinite(count)) return 0;
-  return avg * 1000 + count;
-}
 
 async function fetchPublicProducts(
   publicId: string,
@@ -72,9 +64,7 @@ function buildReply(badgeId: string, count: number): string {
       ? `En popüler ${count} ürünü kartlarda gösteriyorum.`
       : "En popüler ürünler için sonuç bulamadım.";
   }
-  return count > 0
-    ? `${count} ürünü kartlarda gösteriyorum.`
-    : "Bu filtre için uygun ürün bulamadım.";
+  return count > 0 ? `${count} ürünü kartlarda gösteriyorum.` : "Bu filtre için uygun ürün bulamadım.";
 }
 
 export async function POST(req: Request) {
@@ -88,43 +78,87 @@ export async function POST(req: Request) {
       );
     }
 
-    const filter = resolveBadgeFilter(parsed.data.badgeId);
-    if (!filter) {
+    const { publicId, badgeId } = parsed.data;
+    const config = await getChefChatPublicConfig(publicId);
+    let badge: ChefChatBadge | undefined = config.badges.find((entry) => entry.id === badgeId);
+
+    if (!badge && isUpsellBadgeId(badgeId)) {
+      const role = badgeId.replace(/^upsell_/, "") as MenuCourseRole;
+      if (role === "food" || role === "drink" || role === "dessert") {
+        const labels: Record<MenuCourseRole, string> = {
+          food: "Ana yemek öner",
+          drink: "Serin içecek öner",
+          dessert: "Tatlı öner",
+        };
+        badge = {
+          id: upsellBadgeId(role),
+          label: labels[role],
+          filter: { type: "menuRole", role },
+        };
+      }
+    }
+
+    if (!badge) {
       return NextResponse.json({ message: "Badge bulunamadı" }, { status: 404 });
     }
 
-    const { publicId, badgeId } = parsed.data;
-    let products: MenuProductApiItem[] = [];
+    const filter = badge.filter;
+    let fetched: MenuProductApiItem[] = [];
 
     if (filter.type === "chefRecommended") {
-      products = await fetchPublicProducts(publicId, {
+      fetched = await fetchPublicProducts(publicId, {
         page: 0,
         size: MAX_PRODUCTS,
         chefRecommended: true,
       });
     } else if (filter.type === "tagSlug") {
-      products = await fetchPublicProducts(publicId, {
+      fetched = await fetchPublicProducts(publicId, {
         page: 0,
         size: MAX_PRODUCTS,
         tagSlug: filter.slug,
       });
-    } else {
-      const fetched = await fetchPublicProducts(publicId, {
-        page: 0,
-        size: 50,
-      });
-      products = [...fetched]
-        .sort((left, right) => ratingScore(right) - ratingScore(left))
-        .slice(0, MAX_PRODUCTS);
+    } else if (filter.type === "popularByRating") {
+      fetched = await fetchPublicProducts(publicId, { page: 0, size: 50 });
     }
 
-    const mapped = normalizeChefProducts(
-      products.map((product) => mapMenuProductToChefItem(product)),
+    const fullCatalog = await fetchPublicMenuProducts(publicId);
+    let menuProducts = selectProductsForChefBadgeFilter(filter, fullCatalog, fetched);
+
+    if (isChefBadgeHybridAgentEnabled()) {
+      const refinedIds = await refineChefBadgeProductsWithAgent(
+        publicId,
+        badge.label,
+        menuProducts,
+        parsed.data.locale ?? "tr",
+      );
+      if (refinedIds?.length) {
+        const refinedSet = new Set(refinedIds);
+        menuProducts = menuProducts.filter((product) => refinedSet.has(product.productId));
+      }
+    }
+
+    const productIds = menuProducts.map((product) => product.productId);
+
+    let { products } = await hydrateChefProductsForPublicMenu(publicId, {
+      productIds,
+      catalog: menuProducts,
+    });
+    products = rankChefRecommendations(
+      products,
+      fullCatalog,
+      [],
+      parsed.data.recentlyShownProductIds ?? [],
+      [],
+      { maxPerMainCategory: 6, excludeRecentlyShown: false },
     );
+    const baseReply = buildReply(badgeId, products.length);
+    const reply = products.length > 0 ? mergeReplyWithPersuasion(baseReply, products) : baseReply;
 
     return NextResponse.json({
-      reply: buildReply(badgeId, mapped.length),
-      products: mapped,
+      reply,
+      productIds: products.map((item) => item.productId),
+      products,
+      menuSuggestions: [],
     });
   } catch (error) {
     return NextResponse.json(

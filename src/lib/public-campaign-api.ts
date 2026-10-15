@@ -69,23 +69,6 @@ export type StampCardProgress = {
   earned: boolean;
 };
 
-export async function fetchActiveCampaigns(identifier: string): Promise<ActiveCampaign[]> {
-  const response = await fetch(`/api/menu/public/${encodeURIComponent(identifier)}/campaigns/active`, {
-    credentials: "include",
-  });
-  if (!response.ok) return [];
-  return response.json();
-}
-
-export async function fetchCampaignProductIds(identifier: string): Promise<number[]> {
-  const response = await fetch(
-    `/api/menu/public/${encodeURIComponent(identifier)}/campaigns/product-ids`,
-    { credentials: "include" },
-  );
-  if (!response.ok) return [];
-  return response.json();
-}
-
 export async function previewCampaignCart(
   identifier: string,
   payload: { items: { productId: number; quantity: number }[] },

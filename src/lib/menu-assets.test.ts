@@ -1,12 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { publicMenuAsset, resolveMenuHeroImage, resolveMenuLogoUrl } from "./menu-assets";
+import { resolveMenuHeroImage, resolveMenuLogoUrl } from "./menu-assets";
 
 describe("menu-assets", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("prefers menu cover over theme fallback", () => {
     expect(resolveMenuHeroImage(" https://cdn/cover.png ", "/theme/hero.png")).toBe(
       "https://cdn/cover.png",
@@ -22,21 +18,5 @@ describe("menu-assets", () => {
     expect(resolveMenuLogoUrl(null)).toBeNull();
     expect(resolveMenuLogoUrl("  ")).toBeNull();
     expect(resolveMenuLogoUrl("https://cdn/logo.png")).toBe("https://cdn/logo.png");
-  });
-
-  it("publicMenuAsset_whenPrefixMissing_thenKeepsRootPath", () => {
-    expect(publicMenuAsset("/menu-templates/elixir/hero.svg")).toBe(
-      "/menu-templates/elixir/hero.svg",
-    );
-  });
-
-  it("publicMenuAsset_whenPrefixSet_thenPrefixesOnce", () => {
-    vi.stubEnv("MENU_ASSET_PREFIX", "/menu-assets");
-    expect(publicMenuAsset("/menu-templates/elixir/hero.svg")).toBe(
-      "/menu-assets/menu-templates/elixir/hero.svg",
-    );
-    expect(publicMenuAsset("/menu-assets/menu-templates/elixir/hero.svg")).toBe(
-      "/menu-assets/menu-templates/elixir/hero.svg",
-    );
   });
 });

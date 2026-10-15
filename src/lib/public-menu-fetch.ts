@@ -1,19 +1,24 @@
 import type { PublicMenuApiResponse } from "@/lib/api";
-import { buildPublicMenuUpstreamUrl } from "@/lib/public-menu-server-cache";
 import { permanentRedirect } from "next/navigation";
-import { buildPublicMenuCatalogPath } from "@/lib/public-menu-paths";
+import { menuUrl } from "@/lib/public-menu-paths";
 
 const MENU_OWNER_PACKAGE_INACTIVE = "MENU_OWNER_PACKAGE_INACTIVE";
+
+function appOrigin(): string {
+  const fromEnv = process.env.APP_URL?.trim() || process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (fromEnv) return fromEnv.replace(/\/$/, "");
+  return `http://127.0.0.1:${process.env.PORT || 3000}`;
+}
 
 export type PublicMenuFetchResult =
   | { status: "ok"; data: PublicMenuApiResponse; publicId: string }
   | { status: "package_inactive" }
   | { status: "not_found" };
 
-async function resolveLegacyQrPublicId(qrId: string): Promise<string | null> {
+async function publicIdFromQr(qrId: string): Promise<string | null> {
   try {
     const response = await fetch(
-      buildPublicMenuUpstreamUrl(`/menu/public/legacy-qr/${qrId}/public-id`),
+      `${appOrigin()}/api/menu/public/legacy-qr/${encodeURIComponent(qrId)}/public-id`,
       { cache: "no-store" },
     );
     if (!response.ok) {
@@ -26,34 +31,28 @@ async function resolveLegacyQrPublicId(qrId: string): Promise<string | null> {
   }
 }
 
-export async function fetchPublicMenu(
-  identifier: string,
+export async function loadMenu(
+  publicId: string,
   options?: { tableToken?: string },
 ): Promise<PublicMenuFetchResult> {
-  const trimmed = identifier.trim();
-  if (!trimmed) {
-    return { status: "not_found" };
-  }
+  const id = publicId.trim();
+  if (!id) return { status: "not_found" };
 
-  if (/^\d+$/.test(trimmed)) {
-    const publicId = await resolveLegacyQrPublicId(trimmed);
-    if (!publicId) {
-      return { status: "not_found" };
-    }
-    permanentRedirect(buildPublicMenuCatalogPath(publicId, { tableToken: options?.tableToken }));
+  if (/^\d+$/.test(id)) {
+    const resolved = await publicIdFromQr(id);
+    if (!resolved) return { status: "not_found" };
+    permanentRedirect(menuUrl(resolved, { tableToken: options?.tableToken }));
   }
 
   try {
-    const response = await fetch(buildPublicMenuUpstreamUrl(`/menu/public/${encodeURIComponent(trimmed)}`), {
+    const response = await fetch(`${appOrigin()}/api/menu/public/${encodeURIComponent(id)}`, {
       cache: "no-store",
     });
 
     if (response.status === 403) {
       const body = (await response.json().catch(() => ({}))) as { code?: string };
-      if (body.code === MENU_OWNER_PACKAGE_INACTIVE || body.code == null) {
-        return { status: "package_inactive" };
-      }
-      return { status: "not_found" };
+      if (body.code && body.code !== MENU_OWNER_PACKAGE_INACTIVE) return { status: "not_found" };
+      return { status: "package_inactive" };
     }
 
     if (!response.ok) {
@@ -61,8 +60,7 @@ export async function fetchPublicMenu(
     }
 
     const data = (await response.json()) as PublicMenuApiResponse;
-    const publicId = data.menu?.publicId?.trim() || trimmed;
-    return { status: "ok", data, publicId };
+    return { status: "ok", data, publicId: data.menu?.publicId?.trim() || id };
   } catch {
     return { status: "not_found" };
   }

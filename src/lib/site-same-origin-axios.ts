@@ -7,11 +7,16 @@ import { ApiError } from "@/lib/api/errors";
 
 let refreshPromise: Promise<boolean> | null = null;
 
+const EMAIL_NOT_VERIFIED_CODE = "EMAIL_NOT_VERIFIED";
+
 const PUBLIC_AUTH_API_PATHS = [
   "/auth/login",
   "/auth/logout",
   "/auth/register",
   "/auth/refresh",
+  "/auth/demo-account",
+  "/auth/demo/register",
+  "/auth/demo/username-available",
   "/auth/2fa/login/verify",
   "/auth/email-verification/resend",
   "/auth/email-verification/verify",
@@ -19,6 +24,11 @@ const PUBLIC_AUTH_API_PATHS = [
 
 function isPublicAuthApiPath(url: string): boolean {
   return PUBLIC_AUTH_API_PATHS.some((path) => url.includes(path));
+}
+
+function isEmailNotVerified(data: unknown): boolean {
+  if (!data || typeof data !== "object") return false;
+  return (data as { code?: unknown }).code === EMAIL_NOT_VERIFIED_CODE;
 }
 
 export async function refreshSiteSession(): Promise<boolean> {
@@ -32,7 +42,9 @@ export async function refreshSiteSession(): Promise<boolean> {
         });
         if (r.status === 401) {
           await axios.post("/api/auth/logout", {}, { withCredentials: true, validateStatus: () => true }).catch(() => undefined);
-          window.location.assign("/login");
+          if (window.location.pathname !== "/login") {
+            window.location.assign("/login");
+          }
           return false;
         }
         if (r.status >= 200 && r.status < 300) return true;
@@ -71,9 +83,21 @@ export function getSiteSameOriginAxios(): AxiosInstance {
     async (error: AxiosError) => {
       const status = error.response?.status;
       const cfg = error.config as SiteRetryCfg | undefined;
+      const requestUrl = `${cfg?.baseURL ?? ""}${cfg?.url ?? ""}`;
+      if (
+        typeof window !== "undefined"
+        && status === 403
+        && isEmailNotVerified(error.response?.data)
+        && !isPublicAuthApiPath(requestUrl)
+      ) {
+        await axios
+          .post("/api/auth/logout", {}, { withCredentials: true, validateStatus: () => true })
+          .catch(() => undefined);
+        window.location.assign("/login?verify=1");
+        return Promise.reject(toApiError(error));
+      }
       if (typeof window !== "undefined" && status === 401 && cfg && !cfg.__site401Retried) {
-        const url = `${cfg.baseURL ?? ""}${cfg.url ?? ""}`;
-        if (!isPublicAuthApiPath(url)) {
+        if (!isPublicAuthApiPath(requestUrl)) {
           cfg.__site401Retried = true;
           const ok = await refreshSiteSession();
           if (ok) {

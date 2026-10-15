@@ -1,17 +1,20 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { ReactNode, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { DocumentLocale } from "@/components/DocumentLocale";
-import { GoogleTranslateProvider } from "@/components/google-translate-provider";
-import { MenuLocaleProvider } from "@/components/menu-templates/shared/menu-locale";
-import { MenuCurrencyProvider } from "@/components/menu-templates/shared/menu-currency";
+import { MenuLocaleProvider } from "@/themes/shared/menu-locale";
+import { MenuCurrencyProvider } from "@/themes/shared/menu-currency";
 
-export default function Providers({ children }: { children: ReactNode }) {
+interface ProvidersProps {
+  children: ReactNode;
+}
+
+export default function Providers({ children }: ProvidersProps) {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
@@ -19,14 +22,12 @@ export default function Providers({ children }: { children: ReactNode }) {
       <ThemeProvider>
         <MenuLocaleProvider>
           <MenuCurrencyProvider>
-            <GoogleTranslateProvider>
-              <DocumentLocale />
-              <TooltipProvider>
-                {children}
-                <Toaster />
-                <Sonner />
-              </TooltipProvider>
-            </GoogleTranslateProvider>
+            <DocumentLocale />
+            <TooltipProvider>
+              {children}
+              <Toaster />
+              <Sonner />
+            </TooltipProvider>
           </MenuCurrencyProvider>
         </MenuLocaleProvider>
       </ThemeProvider>
