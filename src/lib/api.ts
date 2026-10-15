@@ -946,6 +946,24 @@ export async function getMenuProductsRequest(menuId: number | string): Promise<M
   return products;
 }
 
+export async function getPublicMenuProductsRequest(
+  menuId: number | string,
+  page = 0,
+  size = 20,
+): Promise<MenuProductPageApiResponse> {
+  const params = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+  });
+  const response = await fetch(
+    `/api/menu/public/${encodeURIComponent(String(menuId))}/products?${params}`,
+  );
+  if (!response.ok) {
+    throw new ApiError(response.status, "Ürünler yüklenemedi");
+  }
+  return response.json() as Promise<MenuProductPageApiResponse>;
+}
+
 export async function getPublicProductRequest(
   menuId: number | string,
   productId: number | string,

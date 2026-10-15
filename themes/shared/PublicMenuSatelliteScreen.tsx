@@ -9,8 +9,8 @@ import {
   resolveMenuGuestDefaults,
 } from "@/lib/menu-guest-defaults";
 import type { PublicMenuLandingPanel } from "@/lib/public-menu-paths";
+import { LuxurySiteLayout } from "@/themes/free/luxury/LuxurySiteLayout";
 
-import { LuxurySiteLayout } from "../luxury/LuxurySiteLayout";
 import { CustomerAccountMenu } from "./CustomerAccountMenu";
 import { MenuCurrencyProvider } from "./menu-currency";
 import { MenuLocaleProvider, useMenuLocale } from "./menu-locale";

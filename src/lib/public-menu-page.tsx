@@ -1,13 +1,26 @@
 import { MenuTemplateRenderer } from "@/components/menu-templates/MenuTemplateRenderer";
-import { PublicMenuSatelliteScreen } from "@/components/menu-templates/shared/PublicMenuSatelliteScreen";
+import { PublicMenuSatelliteScreen } from "@/themes/shared/PublicMenuSatelliteScreen";
 import MenuUnavailableView from "@/components/menu-templates/MenuUnavailableView";
+import type { MenuProfileApiItem } from "@/lib/api";
 import { fetchPublicMenu } from "@/lib/public-menu-fetch";
-import { isVenscoffeeMenu, VENS_COFFEE_THEME_ID } from "@/lib/petek-waffle-preview";
+import {
+  isTarikWafflePreview,
+  isVenscoffeeMenu,
+  PETEK_WAFFLE_THEME_ID,
+  tarikWaffleMenu,
+  VENS_COFFEE_THEME_ID,
+} from "@/lib/petek-waffle-preview";
 import type { PublicMenuLandingPanel } from "@/lib/public-menu-paths";
 import { notFound } from "next/navigation";
 
-function resolvePublicThemeId(menu: { businessName: string }, themeId: string) {
-  return isVenscoffeeMenu(menu) ? VENS_COFFEE_THEME_ID : themeId;
+function resolvePublicMenuPresentation(menu: MenuProfileApiItem, themeId: string) {
+  if (isTarikWafflePreview(menu)) {
+    return { menu: tarikWaffleMenu(menu), themeId: PETEK_WAFFLE_THEME_ID };
+  }
+  if (isVenscoffeeMenu(menu)) {
+    return { menu, themeId: VENS_COFFEE_THEME_ID };
+  }
+  return { menu, themeId };
 }
 
 export async function loadPublicMenuPage(
@@ -29,21 +42,29 @@ export function PublicMenuCatalogView({
 }: {
   result: Extract<Awaited<ReturnType<typeof loadPublicMenuPage>>, { status: "ok" }>;
 }) {
+  const { menu, themeId } = resolvePublicMenuPresentation(
+    result.data.menu,
+    result.data.themeId,
+  );
+
   return (
     <MenuTemplateRenderer
-      menu={result.data.menu}
+      menu={menu}
       products={result.data.products}
       categories={result.data.categories ?? []}
-      themeId={resolvePublicThemeId(result.data.menu, result.data.themeId)}
+      themeId={themeId}
       identifier={result.publicId}
       productPage={result.data.productPage ?? 0}
-      productSize={result.data.productSize ?? 20}
+      productSize={result.data.productSize ?? result.data.products.length}
       productTotalElements={result.data.productTotalElements ?? result.data.products.length}
       productHasNext={result.data.productHasNext ?? false}
       categoryPage={result.data.categoryPage ?? 0}
-      categorySize={result.data.categorySize ?? 50}
+      categorySize={result.data.categorySize ?? (result.data.categories ?? []).length}
       categoryTotalElements={result.data.categoryTotalElements}
       categoryHasNext={result.data.categoryHasNext ?? false}
+      campaigns={result.data.campaigns ?? []}
+      chefRecommendations={result.data.chefRecommendations ?? []}
+      popularProducts={result.data.popularProducts ?? []}
     />
   );
 }
@@ -67,10 +88,15 @@ export async function renderPublicMenuSatellite(
   if (result.status === "package_inactive") {
     return <MenuUnavailableView />;
   }
+  const { menu, themeId } = resolvePublicMenuPresentation(
+    result.data.menu,
+    result.data.themeId,
+  );
+
   return (
     <PublicMenuSatelliteScreen
-      menu={result.data.menu}
-      themeId={resolvePublicThemeId(result.data.menu, result.data.themeId)}
+      menu={menu}
+      themeId={themeId}
       identifier={result.publicId}
       panel={panel}
     />

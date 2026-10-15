@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { ExternalLink } from "lucide-react";
 
@@ -23,11 +23,11 @@ export function GoogleReviewsPanel({
     <div className={className ?? "space-y-4 px-4 py-4"}>
       <h2 className="font-display text-2xl font-semibold text-gradient-gold">Google Yorumlar</h2>
       {!query ? (
-        <p className="text-sm text-muted-foreground">İşletme bilgisi henüz eklenmemiş.</p>
+        <p className="text-sm text-muted-foreground">─░┼şletme bilgisi hen├╝z eklenmemi┼ş.</p>
       ) : (
         <>
           <p className="text-sm lx-muted">
-            Google Haritalar üzerindeki yorumları ve puanı buradan açabilirsiniz.
+            Google Haritalar ├╝zerindeki yorumlar─▒ ve puan─▒ buradan a├ğabilirsiniz.
           </p>
           <div className="overflow-hidden rounded-2xl border border-[var(--lx-border)]">
             <iframe
@@ -44,7 +44,7 @@ export function GoogleReviewsPanel({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-gold px-4 py-2.5 text-sm font-semibold text-[var(--lx-primary-fg)]"
           >
-            Google&apos;da aç
+            Google&apos;da a├ğ
             <ExternalLink className="h-4 w-4" />
           </a>
         </>
