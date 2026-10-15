@@ -7,7 +7,7 @@ export function themePublicBaseUrl(tier: ThemeTier, code: string): string {
   return `/themes/${tier}/${code}`;
 }
 
-/** Tema statik görseli — Seaweed `menu-themes` bucket veya yerel `public/themes`. */
+/** Tema statik görseli — yerel `public/themes/{tier}/{code}/` (CDN değil). */
 export function themePublicAssetUrl(tier: ThemeTier, code: string, relativePath: string): string {
   return resolveMenuThemeMediaUrl({ themeCode: code, fileName: relativePath, tier });
 }

@@ -114,7 +114,7 @@ function resolveProductImagesPublicBaseUrl(): string {
   return REMOTE_PRODUCT_IMAGES_PUBLIC_BASE;
 }
 
-/** Tema + ürün görsellerinin public okuma adresi (bucket kökü). */
+/** Menü ürün görselleri (API `imageUrl`, `menus/…`) için public bucket kökü — tema statik dosyaları değil. */
 export const PRODUCT_IMAGES_PUBLIC_BASE_URL = resolveProductImagesPublicBaseUrl();
 
 /** Local Filer yokken `public/themes` fallback (yalnızca geliştirme). */

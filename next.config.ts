@@ -1,19 +1,17 @@
 import type { NextConfig } from "next";
 
-import { REMOTE_PRODUCT_IMAGES_PUBLIC_BASE } from "./src/lib/product-images-constants";
-
 const nextConfig: NextConfig = {
   output: "standalone",
   async redirects() {
     return [
       {
         source: "/menu/menu-assets/themes/:theme/v1/:file",
-        destination: `${REMOTE_PRODUCT_IMAGES_PUBLIC_BASE}/themes/:theme/v1/:file`,
+        destination: "/themes/free/:theme/:file",
         permanent: false,
       },
       {
         source: "/menu-assets/themes/:theme/v1/:file",
-        destination: `${REMOTE_PRODUCT_IMAGES_PUBLIC_BASE}/themes/:theme/v1/:file`,
+        destination: "/themes/free/:theme/:file",
         permanent: false,
       },
       {

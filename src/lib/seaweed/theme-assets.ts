@@ -38,7 +38,10 @@ export function buildMenuThemeStorageUrl(
   return `${base}/${menuThemePackObjectKey(themeCode, fileName, packVersion)}`;
 }
 
-/** Statik tema görseli — qr-service Seaweed public URL veya yerel `public/themes`. */
+/**
+ * Statik tema görseli — her zaman repo `public/themes/{tier}/{code}/`.
+ * CDN (Seaweed) yalnızca menü **ürün** görselleri (`menus/…`) için; tema paketi taşınmaz.
+ */
 export function resolveMenuThemeMediaUrl(input: {
   themeCode: string;
   fileName: string;
@@ -47,14 +50,6 @@ export function resolveMenuThemeMediaUrl(input: {
 }): string {
   const entry = getMenuThemeCatalogEntryByCode(input.themeCode);
   const tier = input.tier ?? entry?.tier ?? "free";
-  const storageUrl = buildMenuThemeStorageUrl(
-    input.themeCode,
-    input.fileName,
-    input.packVersion ?? DEFAULT_THEME_PACK_VERSION,
-  );
-  if (getThemeMediaSource() === "storage" && storageUrl) {
-    return storageUrl;
-  }
   return localThemePublicAssetUrl(tier, input.themeCode, input.fileName);
 }
 
@@ -75,7 +70,7 @@ export function listRegisteredMenuThemeAssets(themeCode: string): MenuThemeAsset
       assetKey,
       objectKey,
       url,
-      source: isStorageThemeMediaEnabled() ? "storage" : "local",
+      source: "local",
     };
   });
 }

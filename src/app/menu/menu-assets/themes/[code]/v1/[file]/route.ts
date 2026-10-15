@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 
-import { PRODUCT_IMAGES_PUBLIC_BASE_URL } from "@/lib/config";
+import { resolveMenuThemeMediaUrl } from "@/lib/seaweed/theme-assets";
 
 type RouteContext = {
   params: Promise<{ code: string; file: string }>;
 };
 
-/** Eski MENU_ASSET_PREFIX (/menu/menu-assets) ile üretilen tema görsel URL'leri → CDN. */
+/** Eski MENU_ASSET_PREFIX (/menu/menu-assets) URL'leri → güncel `public/themes` yolu. */
 export async function GET(_request: Request, context: RouteContext) {
   const { code, file } = await context.params;
   const trimmedCode = code.trim();
@@ -15,7 +15,6 @@ export async function GET(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const base = PRODUCT_IMAGES_PUBLIC_BASE_URL.replace(/\/$/, "");
-  const target = `${base}/themes/${encodeURIComponent(trimmedCode)}/v1/${encodeURIComponent(trimmedFile)}`;
+  const target = resolveMenuThemeMediaUrl({ themeCode: trimmedCode, fileName: trimmedFile });
   return NextResponse.redirect(target, 307);
 }

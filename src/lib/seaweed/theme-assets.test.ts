@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 describe("resolveMenuThemeMediaUrl", () => {
-  it("builds URL under product-images bucket themes folder", async () => {
+  it("always serves theme static files from public/themes", async () => {
     vi.resetModules();
     vi.doMock("@/lib/config", () => ({
       preferLocalThemeMediaFallback: () => false,
@@ -16,10 +16,10 @@ describe("resolveMenuThemeMediaUrl", () => {
         themeCode: "kahve-sokagi",
         fileName: "yerli-uretim.png",
       }),
-    ).toBe("https://cdn.example/qr-product-images/themes/kahve-sokagi/v1/yerli-uretim.png");
+    ).toBe("/themes/free/kahve-sokagi/yerli-uretim.png");
   });
 
-  it("uses local public path only in local dev fallback mode", async () => {
+  it("respects theme tier in local path", async () => {
     vi.resetModules();
     vi.doMock("@/lib/config", () => ({
       preferLocalThemeMediaFallback: () => true,
@@ -36,5 +36,26 @@ describe("resolveMenuThemeMediaUrl", () => {
         tier: "free",
       }),
     ).toBe("/themes/free/kahve-sokagi/yerli-uretim.png");
+  });
+});
+
+describe("buildMenuThemeStorageUrl", () => {
+  it("builds Seaweed object URL for uploads and product-image bucket layout", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/config", () => ({
+      preferLocalThemeMediaFallback: () => false,
+      PRODUCT_IMAGES_PUBLIC_BASE_URL: "https://cdn.example/qr-product-images",
+      MENU_THEME_STORAGE_FOLDER: "themes",
+      MENU_THEME_PACK_VERSION: "v1",
+    }));
+    vi.doMock("./config", () => ({
+      getStoragePublicBaseUrl: () => "https://cdn.example/qr-product-images",
+      DEFAULT_THEME_PACK_VERSION: "v1",
+    }));
+
+    const { buildMenuThemeStorageUrl } = await import("./theme-assets");
+    expect(buildMenuThemeStorageUrl("kahve-sokagi", "yerli-uretim.png")).toBe(
+      "https://cdn.example/qr-product-images/themes/kahve-sokagi/v1/yerli-uretim.png",
+    );
   });
 });

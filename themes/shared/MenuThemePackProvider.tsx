@@ -14,6 +14,12 @@ type MenuThemePackContextValue = {
 
 const MenuThemePackContext = createContext<MenuThemePackContextValue | null>(null);
 
+/** Tema statik dosyaları site `public/themes` üzerinden; CDN pack URL'leri kullanılmaz. */
+function preferLocalThemeAssetUrl(packUrl: string | undefined, fallbackUrl: string): string {
+  if (packUrl?.startsWith("/themes/")) return packUrl;
+  return fallbackUrl;
+}
+
 export function MenuThemePackProvider({
   themeCode,
   children,
@@ -45,8 +51,10 @@ export function MenuThemePackProvider({
       themeCode,
       pack,
       loading,
-      urlForAsset: (assetKey, fallbackUrl) => byKey.get(assetKey) ?? fallbackUrl,
-      urlForFile: (fileName, fallbackUrl) => byFile.get(fileName) ?? fallbackUrl,
+      urlForAsset: (assetKey, fallbackUrl) =>
+        preferLocalThemeAssetUrl(byKey.get(assetKey), fallbackUrl),
+      urlForFile: (fileName, fallbackUrl) =>
+        preferLocalThemeAssetUrl(byFile.get(fileName), fallbackUrl),
     };
   }, [loading, pack, themeCode]);
 
