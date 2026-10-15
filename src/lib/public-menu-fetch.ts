@@ -1,4 +1,4 @@
-import type { PublicMenuApiResponse } from "@/lib/api";
+﻿import type { PublicMenuApiResponse } from "@/lib/api";
 import { buildPublicMenuUpstreamUrl } from "@/lib/public-menu-server-cache";
 import { permanentRedirect } from "next/navigation";
 import { buildPublicMenuCatalogPath } from "@/lib/public-menu-paths";

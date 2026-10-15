@@ -3,6 +3,7 @@ import type {
   MainCategoryApiItem,
   MenuProductApiItem,
   MenuProfileApiItem,
+  PublicMenuCampaign,
   SubCategoryApiItem,
 } from "@/lib/api";
 
@@ -15,7 +16,6 @@ export type MenuTemplateProps = {
 
 export type MenuTemplateRendererProps = MenuTemplateProps & {
   themeId: string;
-  /** Public menu QR identifier (path segment /menu/[identifier]). */
   identifier?: string;
   productPage?: number;
   productSize?: number;
@@ -25,6 +25,9 @@ export type MenuTemplateRendererProps = MenuTemplateProps & {
   categorySize?: number;
   categoryTotalElements?: number;
   categoryHasNext?: boolean;
+  campaigns?: PublicMenuCampaign[];
+  chefRecommendations?: MenuProductApiItem[];
+  popularProducts?: MenuProductApiItem[];
 };
 
 export type MenuNavCategory = {
@@ -110,8 +113,6 @@ export function findMainCategory(
   return categories.find((main) => main.id === mainCategoryId) ?? null;
 }
 
-const MAIN_NAV_OFFSET = 1_000_000;
-
 export type TaxonomyNavNode = {
   categoryId: number;
   name: string;
@@ -126,43 +127,71 @@ export type TaxonomyNavNode = {
 };
 
 export function taxonomyAsNavTree(mains: MainCategoryApiItem[] = []): TaxonomyNavNode[] {
-  return mains.map((main) => {
-    const mainNavId = MAIN_NAV_OFFSET + main.id;
-    return {
-      categoryId: mainNavId,
-      name: main.name,
-      parentId: null,
-      sortOrder: main.sortOrder,
-      kind: "main" as const,
+  return mains.map((main) => ({
+    categoryId: main.id,
+    name: main.name,
+    parentId: null,
+    sortOrder: main.sortOrder,
+    kind: "main" as const,
+    mainCategoryId: main.id,
+    subCategoryId: null,
+    imageUrl: main.imageUrl ?? null,
+    slug: main.slug,
+    children: (main.subs ?? []).map((sub) => ({
+      categoryId: sub.id,
+      name: sub.name,
+      parentId: main.id,
+      sortOrder: sub.sortOrder,
+      kind: "sub" as const,
       mainCategoryId: main.id,
-      subCategoryId: null,
-      imageUrl: main.imageUrl ?? null,
-      slug: main.slug,
-      children: (main.subs ?? []).map((sub) => ({
-        categoryId: sub.id,
-        name: sub.name,
-        parentId: mainNavId,
-        sortOrder: sub.sortOrder,
-        kind: "sub" as const,
-        mainCategoryId: main.id,
-        subCategoryId: sub.id,
-        slug: sub.slug,
-        children: [],
-      })),
-    };
-  });
+      subCategoryId: sub.id,
+      slug: sub.slug,
+      children: [],
+    })),
+  }));
 }
 
 export function findCategoryById(
   categories: TaxonomyNavNode[],
   categoryId: number,
+  kind?: "main" | "sub",
 ): TaxonomyNavNode | null {
   for (const category of categories) {
-    if (category.categoryId === categoryId) return category;
-    const nested = findCategoryById(category.children, categoryId);
+    if (category.categoryId === categoryId && (kind == null || category.kind === kind)) {
+      return category;
+    }
+    const nested = findCategoryById(category.children, categoryId, kind);
     if (nested) return nested;
   }
   return null;
+}
+
+export function resolveMenuCategory(
+  categories: TaxonomyNavNode[],
+  ref: {
+    categoryId?: number | null;
+    mainCategoryId?: number | null;
+    subCategoryId?: number | null;
+  },
+  scope: "main" | "selected" = "selected",
+): TaxonomyNavNode | null {
+  if (scope !== "main" && ref.subCategoryId != null) {
+    for (const main of categories) {
+      if (ref.mainCategoryId != null && main.mainCategoryId !== ref.mainCategoryId) continue;
+      const sub = main.children.find((child) => child.subCategoryId === ref.subCategoryId);
+      if (sub) return sub;
+    }
+  }
+
+  if (ref.mainCategoryId != null) {
+    const main = categories.find(
+      (category) => category.kind === "main" && category.mainCategoryId === ref.mainCategoryId,
+    );
+    if (main) return main;
+  }
+
+  if (ref.categoryId == null) return null;
+  return findCategoryById(categories, ref.categoryId);
 }
 
 export function collectCategoryIds(category: TaxonomyNavNode): number[] {
@@ -200,16 +229,31 @@ export function trackIdForNavNode(category: TaxonomyNavNode): number {
   return category.subCategoryId ?? category.mainCategoryId;
 }
 
+export function categoryQueryIds(category: TaxonomyNavNode) {
+  return {
+    categoryId: category.categoryId,
+    mainCategoryId: category.mainCategoryId,
+    subCategoryId: category.subCategoryId,
+  };
+}
+
 export function resolveProductNavCategory(
   categories: TaxonomyNavNode[],
   product: MenuProductApiItem,
 ): TaxonomyNavNode | null {
   if (product.subCategoryId != null) {
-    const sub = findCategoryById(categories, product.subCategoryId);
-    if (sub) return sub;
+    for (const main of categories) {
+      const sub = main.children.find((child) => child.subCategoryId === product.subCategoryId);
+      if (sub) return sub;
+    }
   }
   if (product.mainCategoryId != null) {
-    return findCategoryById(categories, MAIN_NAV_OFFSET + product.mainCategoryId);
+    return (
+      categories.find(
+        (category) =>
+          category.kind === "main" && category.mainCategoryId === product.mainCategoryId,
+      ) ?? null
+    );
   }
   return null;
 }

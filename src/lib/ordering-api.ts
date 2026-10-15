@@ -1,4 +1,10 @@
-import { getOrCreateMenuSessionId, trackMenuAnalyticsEvent } from "./menu-analytics";
+import {
+  forgetOrderFlowStatus,
+  type KitchenRevertTarget,
+  type OrderCancelReason,
+  type OrderCancelRequest,
+} from "@/lib/order-flow";
+import { asKitchenTickets } from "@/lib/store-kitchen";
 
 export type TableSessionResponse = {
   sessionToken: string;
@@ -28,14 +34,28 @@ export type OrderItemResponse = {
 export type OrderStatus =
   | "DRAFT"
   | "SUBMITTED"
+  | "PENDING"
   | "CONFIRMED"
   | "PREPARING"
   | "READY"
   | "SERVED"
+  | "PAID"
+  | "ON_THE_WAY"
+  | "DELIVERED"
   | "REJECTED"
   | "CANCELLED"
+  | "KITCHEN_PREPARING"
+  | "KITCHEN_PREPARED"
+  | "KITCHEN_DELIVERED_TO_WAITER"
+  | "KITCHEN_DELIVERED_TO_COURIER"
+  | "WAITER_TAKEN"
+  | "COURIER_TAKEN"
+  | "WAITER_DELIVERED_TO_CUSTOMER"
+  | "WAITER_DELIVERED_TO_COURIER"
+  | "COURIER_DELIVERED_TO_CUSTOMER"
   | string;
 
+/** Exact FE contract from qr-service OrderCampaignSummary.stampCardProgress */
 export type StampCardProgress = {
   campaignId: number;
   campaignName: string;
@@ -55,6 +75,7 @@ export type OrderCampaignSummary = {
 export type OrderResponse = {
   id: number;
   menuId?: number;
+  branchId?: number | null;
   tableId?: number;
   tableName?: string | null;
   tableSessionId?: string | null;
@@ -67,10 +88,13 @@ export type OrderResponse = {
   customerPhone?: string | null;
   deliveryType?: string | null;
   deliveryAddress?: string | null;
+  courierStaffId?: number | null;
+  courierStaffName?: string | null;
   status: OrderStatus;
   totalAmount?: number | string | null;
   currency?: string | null;
   note?: string | null;
+  staffId?: number | null;
   waiterId?: number | null;
   waiterName?: string | null;
   waiterNote?: string | null;
@@ -85,6 +109,9 @@ export type OrderResponse = {
   readyAt?: string | null;
   servedAt?: string | null;
   rejectedAt?: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: OrderCancelReason | string | null;
+  cancelReasonNote?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
   campaignSummary?: OrderCampaignSummary | null;
@@ -100,6 +127,35 @@ export type CartItemRequest = {
 export type UpdateCartRequest = {
   items: CartItemRequest[];
   note?: string;
+};
+
+export type RestaurantArea = {
+  id: number;
+  menuId: number;
+  name: string;
+  sortOrder?: number;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type RestaurantTable = {
+  id: number;
+  menuId: number;
+  areaId?: number | null;
+  areaName?: string | null;
+  name: string;
+  tableNumber?: number | null;
+  capacity?: number | null;
+  layoutX?: number | null;
+  layoutY?: number | null;
+  layoutRotation?: number | null;
+  layoutShape?: string | null;
+  publicToken: string;
+  publicUrl?: string | null;
+  qrImageBase64?: string | null;
+  active: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 };
 
 async function parseJson<T>(response: Response): Promise<T> {
@@ -129,10 +185,10 @@ function sessionHeaders(sessionToken: string): HeadersInit {
 }
 
 export async function openTableSession(
-  publicId: string,
+  identifier: string,
   tableToken?: string | null,
 ): Promise<TableSessionResponse> {
-  const response = await fetch(`/api/menu/public/${encodeURIComponent(publicId)}/table-session`, {
+  const response = await fetch(`/api/menu/public/${encodeURIComponent(identifier)}/table-session`, {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },
     body: JSON.stringify(tableToken ? { tableToken } : {}),
@@ -144,8 +200,8 @@ export async function openTableSession(
   return data;
 }
 
-export async function getCart(publicId: string, sessionToken: string): Promise<OrderResponse> {
-  const response = await fetch(`/api/menu/public/${encodeURIComponent(publicId)}/cart`, {
+export async function getCart(identifier: string, sessionToken: string): Promise<OrderResponse> {
+  const response = await fetch(`/api/menu/public/${encodeURIComponent(identifier)}/cart`, {
     method: "GET",
     headers: sessionHeaders(sessionToken),
   });
@@ -157,17 +213,22 @@ export async function getCart(publicId: string, sessionToken: string): Promise<O
 }
 
 export async function putCart(
-  publicId: string,
+  identifier: string,
   sessionToken: string,
   payload: UpdateCartRequest,
 ): Promise<OrderResponse> {
-  const response = await fetch(`/api/menu/public/${encodeURIComponent(publicId)}/cart`, {
+  const { getOrCreateMenuSessionId, trackMenuAnalyticsEvent } = await import("@/lib/menu-analytics");
+  const analyticsSessionId = getOrCreateMenuSessionId(identifier);
+  for (const item of payload.items ?? []) {
+    trackMenuAnalyticsEvent(identifier, "ADD_TO_CART", { productId: item.productId });
+  }
+  const response = await fetch(`/api/menu/public/${encodeURIComponent(identifier)}/cart`, {
     method: "PUT",
     headers: {
       ...sessionHeaders(sessionToken),
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, analyticsSessionId }),
   });
   const data = await parseJson<OrderResponse & { message?: string }>(response);
   if (!response.ok) {
@@ -177,13 +238,14 @@ export async function putCart(
 }
 
 export async function submitOrder(
-  publicId: string,
+  identifier: string,
   sessionToken: string,
 ): Promise<OrderResponse> {
-  const analyticsSessionId = getOrCreateMenuSessionId(publicId);
-  trackMenuAnalyticsEvent(publicId, "CHECKOUT_START");
+  const { getOrCreateMenuSessionId, trackMenuAnalyticsEvent } = await import("@/lib/menu-analytics");
+  const analyticsSessionId = getOrCreateMenuSessionId(identifier);
+  trackMenuAnalyticsEvent(identifier, "CHECKOUT_START");
   const response = await fetch(
-    `/api/menu/public/${encodeURIComponent(publicId)}/orders/submit`,
+    `/api/menu/public/${encodeURIComponent(identifier)}/orders/submit`,
     {
       method: "POST",
       headers: {
@@ -198,17 +260,17 @@ export async function submitOrder(
   if (!response.ok) {
     throw new OrderingApiError(response.status, data.message || "Sipariş gönderilemedi");
   }
-  trackMenuAnalyticsEvent(publicId, "ORDER_SUBMITTED");
+  trackMenuAnalyticsEvent(identifier, "ORDER_SUBMITTED");
   return data;
 }
 
 export async function getOrder(
-  publicId: string,
+  identifier: string,
   sessionToken: string,
   orderId: number | string,
 ): Promise<OrderResponse> {
   const response = await fetch(
-    `/api/menu/public/${encodeURIComponent(publicId)}/orders/${encodeURIComponent(String(orderId))}`,
+    `/api/menu/public/${encodeURIComponent(identifier)}/orders/${encodeURIComponent(String(orderId))}`,
     {
       method: "GET",
       headers: sessionHeaders(sessionToken),
@@ -248,5 +310,325 @@ export async function getCustomerOrder(orderId: number | string): Promise<OrderR
   if (!response.ok) {
     throw new OrderingApiError(response.status, data.message || "Sipariş alınamadı");
   }
+  return data;
+}
+
+export async function listMenuTables(menuId: number): Promise<RestaurantTable[]> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/tables`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    credentials: "same-origin",
+  });
+  const data = await parseJson<RestaurantTable[] | { message?: string }>(response);
+  if (!response.ok) {
+    const message =
+      data && typeof data === "object" && !Array.isArray(data) && "message" in data
+        ? String(data.message)
+        : "Masalar alınamadı";
+    throw new OrderingApiError(response.status, message);
+  }
+  return Array.isArray(data) ? data : [];
+}
+
+export async function listMenuAreas(menuId: number): Promise<RestaurantArea[]> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/areas`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    credentials: "same-origin",
+  });
+  const data = await parseJson<RestaurantArea[] | { message?: string }>(response);
+  if (!response.ok) {
+    const message =
+      data && typeof data === "object" && !Array.isArray(data) && "message" in data
+        ? String(data.message)
+        : "Alanlar alınamadı";
+    throw new OrderingApiError(response.status, message);
+  }
+  return Array.isArray(data) ? data : [];
+}
+
+export async function createMenuArea(menuId: number, name: string): Promise<RestaurantArea> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/areas`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({ name }),
+  });
+  const data = await parseJson<RestaurantArea & { message?: string }>(response);
+  if (!response.ok) {
+    throw new OrderingApiError(response.status, data.message || "Alan eklenemedi");
+  }
+  return data;
+}
+
+export async function updateMenuArea(
+  menuId: number,
+  areaId: number,
+  payload: { name: string },
+): Promise<RestaurantArea> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/areas/${areaId}`, {
+    method: "PATCH",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJson<RestaurantArea & { message?: string }>(response);
+  if (!response.ok) {
+    throw new OrderingApiError(response.status, data.message || "Alan güncellenemedi");
+  }
+  return data;
+}
+
+export async function deleteMenuArea(menuId: number, areaId: number): Promise<void> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/areas/${areaId}`, {
+    method: "DELETE",
+    credentials: "same-origin",
+  });
+  if (!response.ok && response.status !== 204) {
+    const data = await parseJson<{ message?: string }>(response);
+    throw new OrderingApiError(response.status, data.message || "Alan silinemedi");
+  }
+}
+
+export type MenuTablePayload = {
+  name?: string;
+  tableNumber?: number | null;
+  active?: boolean;
+  areaId?: number | null;
+  capacity?: number | null;
+  layoutX?: number | null;
+  layoutY?: number | null;
+  layoutRotation?: number | null;
+  layoutShape?: string | null;
+};
+
+export async function createMenuTable(
+  menuId: number,
+  payload: {
+    name: string;
+    tableNumber?: number | null;
+    areaId?: number | null;
+    capacity?: number | null;
+    layoutX?: number | null;
+    layoutY?: number | null;
+    layoutRotation?: number | null;
+    layoutShape?: string | null;
+  },
+): Promise<RestaurantTable> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/tables`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJson<RestaurantTable & { message?: string }>(response);
+  if (!response.ok) {
+    throw new OrderingApiError(response.status, data.message || "Masa eklenemedi");
+  }
+  return data;
+}
+
+export async function updateMenuTable(
+  menuId: number,
+  tableId: number,
+  payload: MenuTablePayload,
+): Promise<RestaurantTable> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/tables/${tableId}`, {
+    method: "PATCH",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJson<RestaurantTable & { message?: string }>(response);
+  if (!response.ok) {
+    throw new OrderingApiError(response.status, data.message || "Masa güncellenemedi");
+  }
+  return data;
+}
+
+export async function regenerateMenuTableQr(
+  menuId: number,
+  tableId: number,
+): Promise<RestaurantTable> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/tables/${tableId}/regenerate-qr`, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+    credentials: "same-origin",
+  });
+  const data = await parseJson<RestaurantTable & { message?: string }>(response);
+  if (!response.ok) {
+    throw new OrderingApiError(response.status, data.message || "QR yenilenemedi");
+  }
+  return data;
+}
+
+export async function deleteMenuTable(menuId: number, tableId: number): Promise<void> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/tables/${tableId}`, {
+    method: "DELETE",
+    credentials: "same-origin",
+  });
+  if (!response.ok && response.status !== 204) {
+    const data = await parseJson<{ message?: string }>(response);
+    throw new OrderingApiError(response.status, data.message || "Masa silinemedi");
+  }
+}
+
+export async function listMerchantOrders(
+  menuId: number,
+  status = "ALL",
+): Promise<OrderResponse[]> {
+  const params = new URLSearchParams({ status });
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/orders?${params}`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    credentials: "same-origin",
+  });
+  const data = await parseJson<OrderResponse[] | { message?: string }>(response);
+  if (!response.ok) {
+    const message =
+      data && typeof data === "object" && !Array.isArray(data) && "message" in data
+        ? String(data.message)
+        : "Siparişler alınamadı";
+    throw new OrderingApiError(response.status, message);
+  }
+  return Array.isArray(data) ? data : [];
+}
+
+export async function listMerchantKitchenQueue(menuId: number): Promise<OrderResponse[]> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/kitchen/orders`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    credentials: "same-origin",
+  });
+  const data = await parseJson<unknown>(response);
+  if (!response.ok) {
+    const message =
+      data && typeof data === "object" && !Array.isArray(data) && "message" in data
+        ? String((data as { message?: unknown }).message)
+        : "Mutfak kuyruğu alınamadı";
+    throw new OrderingApiError(response.status, message);
+  }
+  return asKitchenTickets(data);
+}
+
+async function merchantKitchenTransition(
+  menuId: number,
+  orderId: number,
+  action: "preparing" | "ready" | "served",
+  fallback: string,
+  orderSource?: string | null,
+): Promise<OrderResponse> {
+  const params = kitchenSourceQuery(orderSource);
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/orders/${orderId}/${action}${params}`, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+    credentials: "same-origin",
+  });
+  const data = await parseJson<OrderResponse & { message?: string }>(response);
+  if (!response.ok) {
+    throw new OrderingApiError(response.status, data.message || fallback);
+  }
+  return data;
+}
+
+function kitchenSourceQuery(orderSource?: string | null): string {
+  if (!orderSource) return "";
+  return `?source=${encodeURIComponent(orderSource)}`;
+}
+
+export async function markMerchantKitchenPreparing(
+  menuId: number,
+  orderId: number,
+  orderSource?: string | null,
+): Promise<OrderResponse> {
+  return merchantKitchenTransition(menuId, orderId, "preparing", "Hazırlığa alınamadı", orderSource);
+}
+
+export async function markMerchantKitchenReady(
+  menuId: number,
+  orderId: number,
+  orderSource?: string | null,
+): Promise<OrderResponse> {
+  return merchantKitchenTransition(menuId, orderId, "ready", "Hazır işaretlenemedi", orderSource);
+}
+
+export async function revertMerchantKitchenOrder(
+  menuId: number,
+  orderId: number,
+  to: KitchenRevertTarget,
+  orderSource?: string | null,
+): Promise<OrderResponse> {
+  const params = new URLSearchParams({ to });
+  if (orderSource) params.set("source", orderSource);
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/orders/${orderId}/kitchen-revert?${params}`, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+    credentials: "same-origin",
+  });
+  const data = await parseJson<OrderResponse & { message?: string }>(response);
+  if (!response.ok) {
+    throw new OrderingApiError(response.status, data.message || "Sipariş geri alınamadı");
+  }
+  forgetOrderFlowStatus(orderId);
+  return data;
+}
+
+export async function markMerchantKitchenServed(
+  menuId: number,
+  orderId: number,
+): Promise<OrderResponse> {
+  return merchantKitchenTransition(menuId, orderId, "served", "Müşteriye teslim işaretlenemedi");
+}
+
+export async function updateMerchantKitchenNote(
+  menuId: number,
+  orderId: number,
+  note: string,
+): Promise<OrderResponse> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/orders/${orderId}/kitchen-note`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({ note }),
+  });
+  const data = await parseJson<OrderResponse & { message?: string }>(response);
+  if (!response.ok) {
+    throw new OrderingApiError(response.status, data.message || "Mutfak notu kaydedilemedi");
+  }
+  return data;
+}
+
+export async function getMerchantOrder(
+  menuId: number,
+  orderId: number,
+): Promise<OrderResponse> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/orders/${orderId}`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    credentials: "same-origin",
+  });
+  const data = await parseJson<OrderResponse & { message?: string }>(response);
+  if (!response.ok) {
+    throw new OrderingApiError(response.status, data.message || "Sipariş alınamadı");
+  }
+  return data;
+}
+
+export async function cancelMerchantOrder(
+  menuId: number,
+  orderId: number,
+  request?: OrderCancelRequest,
+): Promise<OrderResponse> {
+  const response = await fetch(`/api/waiter-panel/menu/${menuId}/orders/${orderId}/cancel`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(request ?? {}),
+  });
+  const data = await parseJson<OrderResponse & { message?: string }>(response);
+  if (!response.ok) {
+    throw new OrderingApiError(response.status, data.message || "Sipariş iptal edilemedi");
+  }
+  forgetOrderFlowStatus(orderId);
   return data;
 }

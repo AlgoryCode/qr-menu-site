@@ -1,34 +1,19 @@
-import axios, { AxiosError } from "axios";
+import { AxiosError } from "axios";
 import { NextResponse } from "next/server";
 
-import { chefSearchBodySchema } from "@/lib/chef/catalog-chat-body";
-import { normalizeChefProducts } from "@/lib/chef/normalize-chef-products";
-import { QR_AGENT_BASE_URL } from "@/lib/config";
-
-type ChatTiming = {
-  path: "agent";
-  totalMs: number;
-  moderationMs: number;
-  agentMs?: number;
-  mcpConnectMs?: number;
-  searchMs?: number;
-};
-
-type AgentChatResponse = {
-  reply?: string;
-  conversationId?: string;
-  message?: string;
-  products?: unknown;
-  searchComplete?: unknown;
-  timing?: ChatTiming;
-};
+import { callChefAgentChat } from "@/lib/chef/call-chef-agent-chat";
+import { chefSearchRequestBodySchema } from "@/lib/chef/chef-search-request-schema";
+import { inferRecommendationIntent } from "@/lib/chef/infer-recommendation-intent";
+import { processChefAgentSearch } from "@/lib/chef/process-chef-agent-search";
+import { fetchPublicMenuProducts } from "@/lib/chef/fetch-public-menu-products-server";
+import type { MenuProductApiItem } from "@/lib/api";
 
 export async function POST(req: Request) {
   const bffStarted = performance.now();
 
   try {
     const json = await req.json().catch(() => null);
-    const parsed = chefSearchBodySchema.safeParse(json);
+    const parsed = chefSearchRequestBodySchema.safeParse(json);
     if (!parsed.success) {
       return NextResponse.json(
         { message: "Validation failed", details: parsed.error.flatten() },
@@ -36,36 +21,46 @@ export async function POST(req: Request) {
       );
     }
 
-    const upstream = await axios.post<AgentChatResponse>(
-      `${QR_AGENT_BASE_URL}/api/v1/chat`,
-      {
-        publicId: parsed.data.publicId,
-        message: parsed.data.message,
-        conversationId: parsed.data.conversationId,
-        products: parsed.data.products ?? [],
-      },
-      {
-        headers: { "Content-Type": "application/json" },
-        validateStatus: () => true,
-        timeout: 60_000,
-      },
-    );
+    const clientMenuProducts = parsed.data.menuProducts as MenuProductApiItem[] | undefined;
+    const menuProducts =
+      clientMenuProducts && clientMenuProducts.length > 0
+        ? clientMenuProducts
+        : await fetchPublicMenuProducts(parsed.data.publicId);
+
+    const upstream = await callChefAgentChat({
+      publicId: parsed.data.publicId,
+      userQuery: parsed.data.userQuery ?? null,
+      selectedProductId: parsed.data.selectedProductId,
+      message: parsed.data.message,
+      conversationId: parsed.data.conversationId,
+      products: menuProducts,
+      cartProductIds: parsed.data.cartProductIds ?? [],
+      priorOrderProductIds: parsed.data.priorOrderProductIds ?? [],
+      recommendationIntent: inferRecommendationIntent(parsed.data.message, parsed.data.userQuery),
+      locale: parsed.data.locale ?? "tr",
+      conversationTranscript: parsed.data.conversationTranscript,
+    });
 
     if (upstream.status >= 400) {
+      console.error(
+        JSON.stringify({
+          event: "chef_agent_validation_failed",
+          status: upstream.status,
+          response: upstream.data,
+        }),
+      );
       const message =
         upstream.data?.message ||
         (typeof upstream.data === "string" ? upstream.data : "") ||
         "Agent error";
       return NextResponse.json(
-        { message },
+        { message, details: upstream.data },
         { status: upstream.status >= 500 ? 502 : upstream.status },
       );
     }
 
     const bffMs = Math.round(performance.now() - bffStarted);
-    const timing = upstream.data.timing
-      ? { ...upstream.data.timing, bffMs }
-      : undefined;
+    const timing = upstream.data.timing ? { ...upstream.data.timing, bffMs } : undefined;
 
     if (timing) {
       console.error(
@@ -78,11 +73,26 @@ export async function POST(req: Request) {
       );
     }
 
+    const processed = await processChefAgentSearch({
+      publicId: parsed.data.publicId,
+      message: parsed.data.message,
+      agent: upstream.data,
+      menuProducts,
+      cartProductIds: parsed.data.cartProductIds ?? [],
+      recentlyShownProductIds: parsed.data.recentlyShownProductIds ?? [],
+      priorOrderProductIds: parsed.data.priorOrderProductIds ?? [],
+      userQuery: parsed.data.userQuery,
+    });
+
     return NextResponse.json({
-      reply: upstream.data.reply ?? "",
-      conversationId: upstream.data.conversationId,
-      products: normalizeChefProducts(upstream.data.products),
-      ...(upstream.data.searchComplete ? { searchComplete: upstream.data.searchComplete } : {}),
+      reply: processed.reply,
+      conversationId: processed.conversationId,
+      turnId: processed.turnId,
+      productIds: processed.productIds,
+      products: processed.products,
+      suggestedProducts: processed.suggestedProducts,
+      menuSuggestions: [],
+      ...(processed.searchComplete ? { searchComplete: processed.searchComplete } : {}),
       timing,
     });
   } catch (error) {
@@ -94,13 +104,21 @@ export async function POST(req: Request) {
         return NextResponse.json(
           {
             message:
-              (error.response.data as { message?: string } | undefined)?.message ||
-              "Upstream error",
+              (error.response.data as { message?: string } | undefined)?.message || "Upstream error",
           },
           { status: error.response.status >= 500 ? 502 : error.response.status },
         );
       }
     }
-    return NextResponse.json({ message: "Sunucu hatası", detail: String(error) }, { status: 500 });
+    const unavailable = error instanceof AggregateError || error instanceof Error && error.message.includes("ECONNREFUSED");
+    return NextResponse.json(
+      {
+        message: unavailable
+          ? "Şef servisine ulaşılamıyor. QR agent çalışıyor mu kontrol edin."
+          : "Sunucu hatası",
+        detail: String(error),
+      },
+      { status: unavailable ? 503 : 500 },
+    );
   }
 }

@@ -7,22 +7,35 @@ export type MenuAnalyticsEventType =
   | "ADD_TO_CART"
   | "REMOVE_FROM_CART"
   | "CHECKOUT_START"
-  | "ORDER_SUBMITTED";
+  | "ORDER_SUBMITTED"
+  | "CHEF_CHAT_OPEN"
+  | "CHEF_RECOMMENDATION_REQUEST"
+  | "CHEF_RECOMMENDATION_SHOWN"
+  | "CHEF_PRODUCT_CARD_CLICK"
+  | "CHEF_PRODUCT_ADD"
+  | "CHEF_CROSS_SELL_SHOWN"
+  | "CHEF_CROSS_SELL_CLICK"
+  | "CHEF_CROSS_SELL_ADD"
+  | "CHEF_CART_OPEN"
+  | "CHEF_RECOMMENDATION_FEEDBACK";
+
 export type MenuAnalyticsDeviceType = "MOBILE" | "TABLET" | "DESKTOP";
+
+/** String values only — safe for analytics ingest. */
+export type MenuAnalyticsMetadata = Record<string, string | number>;
 
 export type MenuAnalyticsEventItem = {
   type: MenuAnalyticsEventType;
   categoryId?: number;
   productId?: number;
   servesPeople?: number;
+  metadata?: MenuAnalyticsMetadata;
   sequence: number;
   occurredAt: string;
 };
 
 const SESSION_KEY_PREFIX = "algory_menu_sid_";
 const SEQUENCE_KEY_PREFIX = "algory_menu_seq_";
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const pendingRequests = new Map<string, Promise<void>>();
 
 export function detectMenuDeviceType(): MenuAnalyticsDeviceType {
   if (typeof navigator === "undefined") {
@@ -59,20 +72,15 @@ function randomUuid(): string {
   });
 }
 
-function isUuid(value: string | null): value is string {
-  return value != null && UUID_PATTERN.test(value);
-}
-
 export function getOrCreateMenuSessionId(publicId: string): string {
   if (typeof window === "undefined") {
     return randomUuid();
   }
   const key = `${SESSION_KEY_PREFIX}${publicId}`;
   const existing = window.localStorage.getItem(key);
-  if (isUuid(existing)) {
+  if (existing) {
     return existing;
   }
-  if (existing) window.localStorage.removeItem(key);
   const created = randomUuid();
   window.localStorage.setItem(key, created);
   return created;
@@ -101,33 +109,36 @@ export function postMenuAnalyticsEvents(
   const payload = JSON.stringify({ sessionId, deviceType, events });
   const url = `/api/analytics/menu/${encodeURIComponent(publicId)}/events`;
   const clientUserAgent = typeof navigator !== "undefined" ? navigator.userAgent : "";
-  const previous = pendingRequests.get(publicId) ?? Promise.resolve();
-  const request = previous
-    .catch(() => undefined)
-    .then(() => fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        ...(clientUserAgent ? { "X-Client-User-Agent": clientUserAgent } : {}),
-      },
-      body: payload,
-      keepalive: true,
-    }))
-    .then(() => undefined);
-
-  pendingRequests.set(publicId, request);
-  void request.finally(() => {
-    if (pendingRequests.get(publicId) === request) {
-      pendingRequests.delete(publicId);
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      const blob = new Blob([payload], { type: "application/json" });
+      if (navigator.sendBeacon(url, blob)) {
+        return;
+      }
     }
+  } catch {
+  }
+  void fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...(clientUserAgent ? { "X-Client-User-Agent": clientUserAgent } : {}),
+    },
+    body: payload,
+    keepalive: true,
   }).catch(() => undefined);
 }
 
 export function trackMenuAnalyticsEvent(
   publicId: string,
   type: MenuAnalyticsEventType,
-  extras?: { categoryId?: number; productId?: number; servesPeople?: number },
+  extras?: {
+    categoryId?: number;
+    productId?: number;
+    servesPeople?: number;
+    metadata?: MenuAnalyticsMetadata;
+  },
 ): void {
   if (!publicId) {
     return;
@@ -139,8 +150,9 @@ export function trackMenuAnalyticsEvent(
       categoryId: extras?.categoryId,
       productId: extras?.productId,
       servesPeople: extras?.servesPeople,
+      metadata: extras?.metadata,
       sequence: nextMenuEventSequence(publicId),
-      occurredAt: new Date().toISOString(),
+      occurredAt: new Date().toISOString().slice(0, 19),
     },
   ]);
 }

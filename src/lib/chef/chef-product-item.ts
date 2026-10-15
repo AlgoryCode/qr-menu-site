@@ -1,3 +1,5 @@
+import type { MenuProductOptionGroupApiItem } from "@/lib/api";
+
 export type ChefProductItem = {
   productId: number;
   menuId: number;
@@ -10,5 +12,8 @@ export type ChefProductItem = {
   currency: string;
   imageUrl: string | null;
   available: boolean;
+  chefRecommended?: boolean;
+  allergens?: string[];
   nutrition?: Record<string, unknown> | null;
+  optionGroups?: MenuProductOptionGroupApiItem[];
 };

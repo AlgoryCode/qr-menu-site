@@ -3,7 +3,6 @@
 import { Suspense, useEffect, useMemo } from "react";
 
 import { useGoogleTranslateOptional } from "@/components/google-translate-provider";
-import { useMenuProductSession } from "@/hooks/use-menu-product-session";
 import { useMenuVisitAnalytics } from "@/hooks/use-menu-visit-analytics";
 import {
   collectMenuProfileTexts,
@@ -14,9 +13,9 @@ import {
   resolveMenuGuestDefaults,
 } from "@/lib/menu-guest-defaults";
 
-import { MenuThemeLayout } from "./MenuThemeLayout";
-import { MenuChefFab } from "./chef";
-import { getMenuTemplate } from "./registry";
+import { MenuThemeManager } from "./MenuThemeManager";
+import { MenuChefFab } from "@/themes/chef";
+import { resolveMenuThemeId } from "./registry";
 import {
   CustomerAccountMenu,
   CampaignProductIdsProvider,
@@ -26,11 +25,13 @@ import {
   OrderingProvider,
   PublicMenuDataProvider,
   PublicMenuThemeProvider,
+  MenuThemePackProvider,
+  CartSheetHostProvider,
   SharedMenuChrome,
   useMenuLocale,
   useMenuProductFeed,
   useMenuCategoryFeed,
-} from "./shared";
+} from "@/themes/shared";
 import type { MenuTemplateRendererProps } from "./types";
 import { GoogleTranslateProvider } from "@/components/google-translate-provider";
 
@@ -47,18 +48,20 @@ function MenuTemplateBody({
   | "productSize"
   | "productTotalElements"
   | "productHasNext"
+  | "identifier"
   | "categories"
   | "categoryPage"
   | "categorySize"
   | "categoryTotalElements"
   | "categoryHasNext"
-  | "identifier"
+  | "campaigns"
+  | "chefRecommendations"
+  | "popularProducts"
 > & {
   analytics: ReturnType<typeof useMenuVisitAnalytics>;
 }) {
   const { products } = useMenuProductFeed();
   const { categories } = useMenuCategoryFeed();
-  const { Component } = getMenuTemplate(themeId);
   const i18n = useGoogleTranslateOptional();
   const ensureTranslations = i18n?.ensureTranslations;
   const translate = i18n?.translate;
@@ -75,14 +78,13 @@ function MenuTemplateBody({
   );
 
   return (
-    <MenuThemeLayout themeId={themeId}>
-      <Component
-        menu={localizedMenu}
-        products={products}
-        categories={categories}
-        analytics={analytics}
-      />
-    </MenuThemeLayout>
+    <MenuThemeManager
+      themeId={themeId}
+      menu={localizedMenu}
+      products={products}
+      categories={categories}
+      analytics={analytics}
+    />
   );
 }
 
@@ -92,63 +94,60 @@ function MenuShell({
   categories = [],
   themeId,
   identifier,
-  productPage = 0,
-  productSize = 20,
-  productTotalElements = 0,
-  productHasNext = false,
-  categoryPage = 0,
-  categorySize = 50,
-  categoryHasNext = false,
+  campaigns = [],
+  chefRecommendations = [],
+  popularProducts = [],
 }: MenuTemplateRendererProps) {
+  const resolvedThemeId = resolveMenuThemeId(themeId);
   const publicId = identifier ?? menu.publicId ?? "";
   const analytics = useMenuVisitAnalytics(publicId);
   const { dir } = useMenuLocale();
-  useMenuProductSession(publicId, productTotalElements);
 
   return (
-    <PublicMenuThemeProvider themeId={themeId}>
+    <PublicMenuThemeProvider themeId={resolvedThemeId}>
+      <MenuThemePackProvider themeCode={resolvedThemeId}>
       <div dir={dir}>
         <PublicMenuDataProvider
-          publicId={publicId}
           initialCategories={categories}
           initialProducts={products}
-          categoryPage={categoryPage}
-          categorySize={categorySize}
-          categoryHasNext={categoryHasNext}
-          productPage={productPage}
-          productSize={productSize}
-          productHasNext={productHasNext}
         >
           <MenuProductNavigatorProvider>
             <Suspense fallback={null}>
-              <OrderingProvider publicId={publicId}>
-                <CampaignProductIdsProvider identifier={publicId}>
-                  <CustomerAccountMenu publicId={publicId}>
-                    <MenuTemplateBody
-                      menu={menu}
-                      themeId={themeId}
-                      analytics={analytics}
-                    />
-                    <SharedMenuChrome />
-                    {themeId !== "maison-noir" &&
-                    themeId !== "modern-bistro" &&
-                    themeId !== "kahve-sokagi" &&
-                    themeId !== "petek-waffle" &&
-                    themeId !== "vens-coffee" ? (
-                      <MenuChefFab
-                        publicId={publicId}
-                        chefName={menu.chefName}
-                        chefDisplayName={menu.chefDisplayName}
-                        chefAvatarUrl={menu.chefAvatarUrl}
+              <OrderingProvider identifier={publicId} publicId={publicId}>
+                <CartSheetHostProvider>
+                  <CampaignProductIdsProvider
+                    campaigns={campaigns}
+                    chefRecommendations={chefRecommendations}
+                    popularProducts={popularProducts}
+                  >
+                    <CustomerAccountMenu publicId={publicId}>
+                      <MenuTemplateBody
+                        menu={menu}
+                        themeId={resolvedThemeId}
+                        analytics={analytics}
                       />
-                    ) : null}
-                  </CustomerAccountMenu>
-                </CampaignProductIdsProvider>
+                      <SharedMenuChrome publicId={publicId} />
+                      {resolvedThemeId !== "maison-noir" &&
+                      resolvedThemeId !== "modern-bistro" &&
+                      resolvedThemeId !== "kahve-sokagi" &&
+                      resolvedThemeId !== "petek-waffle" &&
+                      resolvedThemeId !== "vens-coffee" ? (
+                        <MenuChefFab
+                          publicId={publicId}
+                          chefName={menu.chefName}
+                          chefDisplayName={menu.chefDisplayName}
+                          chefAvatarUrl={menu.chefAvatarUrl}
+                        />
+                      ) : null}
+                    </CustomerAccountMenu>
+                  </CampaignProductIdsProvider>
+                </CartSheetHostProvider>
               </OrderingProvider>
             </Suspense>
           </MenuProductNavigatorProvider>
         </PublicMenuDataProvider>
       </div>
+      </MenuThemePackProvider>
     </PublicMenuThemeProvider>
   );
 }
@@ -166,9 +165,7 @@ export function MenuTemplateRenderer(props: MenuTemplateRendererProps) {
     <MenuLocaleProvider scopeKey={scopeKey} defaultLocale={guestDefaults.locale}>
       <MenuCurrencyProvider scopeKey={scopeKey} defaultCurrency={guestDefaults.currency}>
         <GoogleTranslateProvider>
-          <Suspense fallback={null}>
-            <MenuShell {...props} />
-          </Suspense>
+          <MenuShell {...props} />
         </GoogleTranslateProvider>
       </MenuCurrencyProvider>
     </MenuLocaleProvider>

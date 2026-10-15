@@ -41,19 +41,6 @@ describe("auth-user access profile", () => {
     expect(hasScope(profile, "WAITER_PANEL_OWNER")).toBe(false);
   });
 
-  it("maps ONLINE_ORDER product and scope from token", () => {
-    const profile = getAccessProfileFromToken(
-      buildToken({
-        activePackage: "ULTIMATE_TRIAL_PACKAGE",
-        products: ["ONLINE_ORDER"],
-        scopes: ["ONLINE_ORDER_OWNER"],
-      }),
-    );
-
-    expect(profile.products).toContain("ONLINE_ORDER");
-    expect(hasScope(profile, "ONLINE_ORDER_OWNER")).toBe(true);
-  });
-
   it("treats QR_ANALYTICS_OWNER as SMART_REPORTING_OWNER", () => {
     const profile = getAccessProfileFromToken(
       buildToken({

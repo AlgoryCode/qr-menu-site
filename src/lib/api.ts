@@ -2,7 +2,9 @@
 
 import { api } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
+import { MENU_APP_ORIGIN } from "@/lib/config";
 import { isDateUsablePurchase, pickActivePurchase } from "@/lib/product-access";
+import { menuHref } from "@/lib/public-menu-href";
 
 export { ApiError, getApiErrorCode } from "@/lib/api/errors";
 export {
@@ -82,6 +84,7 @@ export type QrRequestDetails =
       themeId: string;
       chefName?: string;
       chefAvatarKey?: string;
+      publicOrigin?: string;
       products?: Array<{
         name: string;
         description?: string;
@@ -356,6 +359,39 @@ export interface PlanPackageItemApi {
   unlimited: boolean;
 }
 
+export type ProductBillingType = "RECURRING" | "ONE_TIME";
+
+/** A catalog product as returned by `GET /products`. */
+export interface CatalogProductApiItem {
+  id: number;
+  code: string;
+  name: string;
+  description?: string | null;
+  scopeCode?: string | null;
+  typeId?: "PACKAGE_PRODUCT" | "ADDON_PRODUCT" | null;
+  featureCode?: string | null;
+  unitPrice: number | string;
+  vatRate: number | string;
+  countable?: boolean;
+  consumable?: boolean;
+  addonPurchasable?: boolean;
+  billingType?: ProductBillingType | null;
+  active: boolean;
+}
+
+/** An optional module the buyer may attach to a package at checkout. */
+export interface PlanPackageModuleApi {
+  productId: number;
+  productCode: string;
+  productName: string;
+  description?: string | null;
+  featureCode?: string | null;
+  unitPrice: number | string;
+  vatRate: number | string;
+  billingType?: ProductBillingType | null;
+  consumable?: boolean;
+}
+
 export interface PlanPackageApiItem {
   id: number;
   code: string;
@@ -373,6 +409,7 @@ export interface PlanPackageApiItem {
   validityDays: number;
   priority?: number | null;
   items: PlanPackageItemApi[];
+  availableModules?: PlanPackageModuleApi[];
   allowedPaymentModes?: Array<"DIRECT" | "THREE_DS" | "CHECKOUT_FORM">;
   installmentOptions?: InstallmentOptionApiItem[];
   allowedInstallments?: number[];
@@ -467,6 +504,11 @@ export async function getMySubscriptionOverviewRequest(): Promise<SubscriptionOv
 
 export async function getActivePackagesRequest(): Promise<PlanPackageApiItem[]> {
   const response = await api.get<PlanPackageApiItem[]>("/packages");
+  return response.data;
+}
+
+export async function getActiveProductsRequest(): Promise<CatalogProductApiItem[]> {
+  const response = await api.get<CatalogProductApiItem[]>("/products");
   return response.data;
 }
 
@@ -653,10 +695,26 @@ export interface MenuCategoryApiItem {
   slug?: string;
 }
 
+export interface PublicMenuCampaign {
+  id: number;
+  templateCode: string;
+  name: string;
+  slogan?: string | null;
+  terms?: string | null;
+  imageUrl?: string | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  config?: Record<string, unknown>;
+  targetProductIds?: number[];
+}
+
 export interface PublicMenuApiResponse {
   menu: MenuProfileApiItem;
   products: MenuProductApiItem[];
   categories?: MainCategoryApiItem[];
+  campaigns?: PublicMenuCampaign[];
+  chefRecommendations?: MenuProductApiItem[];
+  popularProducts?: MenuProductApiItem[];
   themeId: string;
   productPage?: number;
   productSize?: number;
@@ -682,16 +740,6 @@ export interface MenuProductPageApiResponse {
   totalElements: number;
   totalPages: number;
   hasNext: boolean;
-}
-
-export interface MenuCategoryPageApiResponse {
-  content: MainCategoryApiItem[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-  hasNext: boolean;
-  q?: string | null;
 }
 
 export interface MenuProductRequestBody {
@@ -730,48 +778,15 @@ export interface MenuProductRequestBody {
   }>;
 }
 
-export interface ProductFacetsApiResponse {
-  totalMatching: number;
-  tags: Array<{ tagId: number; slug: string; name: string; count: number }>;
-  allergens?: Array<{ allergenId: number; slug: string; name: string; count: number }>;
-  servesBuckets: Array<{ key: string; label: string; count: number }>;
-}
-
-export type PublicProductQuery = {
-  page?: number;
-  size?: number;
-  chefRecommended?: boolean;
-  tagSlug?: string;
-  minRating?: number | string;
-  subCategoryId?: number;
-  mainCategoryId?: number;
-  tagIds?: number[];
-  servesPeople?: number;
-  servesPeopleMin?: number;
-  servesPeopleMax?: number;
-  q?: string;
-};
-
-function appendPublicProductParams(params: URLSearchParams, query: PublicProductQuery = {}) {
-  if (query.page != null) params.set("page", String(query.page));
-  if (query.size != null) params.set("size", String(query.size));
-  if (query.chefRecommended != null) params.set("chefRecommended", String(query.chefRecommended));
-  if (query.tagSlug) params.set("tagSlug", query.tagSlug);
-  if (query.minRating != null) params.set("minRating", String(query.minRating));
-  if (query.subCategoryId != null) params.set("subCategoryId", String(query.subCategoryId));
-  if (query.mainCategoryId != null) params.set("mainCategoryId", String(query.mainCategoryId));
-  if (query.servesPeople != null) params.set("servesPeople", String(query.servesPeople));
-  if (query.servesPeopleMin != null) params.set("servesPeopleMin", String(query.servesPeopleMin));
-  if (query.servesPeopleMax != null) params.set("servesPeopleMax", String(query.servesPeopleMax));
-  if (query.q) params.set("q", query.q);
-  for (const tagId of query.tagIds ?? []) {
-    params.append("tagIds", String(tagId));
-  }
-}
-
 export async function getMenuByQrIdRequest(qrId: number | string): Promise<MenuProfileApiItem> {
   const response = await api.get<MenuProfileApiItem>(`/menu/by-qr/${qrId}`);
-  return response.data;
+  return {
+    ...response.data,
+    publicUrl: menuHref({
+      publicUrl: response.data.publicUrl,
+      publicId: response.data.publicId,
+    }),
+  };
 }
 
 export interface ActiveMenuSummaryApiItem {
@@ -933,55 +948,20 @@ export async function getMenuProductsRequest(menuId: number | string): Promise<M
 
 export async function getPublicMenuProductsRequest(
   menuId: number | string,
-  pageOrQuery: number | PublicProductQuery = 0,
+  page = 0,
   size = 20,
 ): Promise<MenuProductPageApiResponse> {
-  const query: PublicProductQuery =
-    typeof pageOrQuery === "number"
-      ? { page: pageOrQuery, size }
-      : { page: 0, size: 20, ...pageOrQuery };
-  const params = new URLSearchParams();
-  appendPublicProductParams(params, query);
-  const response = await fetch(`/api/menu/public/${encodeURIComponent(String(menuId))}/products?${params}`);
-  if (!response.ok) {
-    throw new ApiError(response.status, "Ürünler yüklenemedi");
-  }
-  return response.json() as Promise<MenuProductPageApiResponse>;
-}
-
-export async function getPublicMenuCategoriesRequest(
-  menuId: number | string,
-  page = 0,
-  size = 50,
-  q?: string,
-): Promise<MenuCategoryPageApiResponse> {
   const params = new URLSearchParams({
     page: String(page),
     size: String(size),
   });
-  if (q?.trim()) params.set("q", q.trim());
   const response = await fetch(
-    `/api/menu/public/${encodeURIComponent(String(menuId))}/categories?${params}`,
+    `/api/menu/public/${encodeURIComponent(String(menuId))}/products?${params}`,
   );
   if (!response.ok) {
-    throw new ApiError(response.status, "Kategoriler yüklenemedi");
+    throw new ApiError(response.status, "Ürünler yüklenemedi");
   }
-  return response.json() as Promise<MenuCategoryPageApiResponse>;
-}
-
-export async function getPublicProductFacetsRequest(
-  menuId: number | string,
-  query: PublicProductQuery = {},
-): Promise<ProductFacetsApiResponse> {
-  const params = new URLSearchParams();
-  appendPublicProductParams(params, query);
-  const response = await fetch(
-    `/api/menu/public/${encodeURIComponent(String(menuId))}/product-facets?${params}`,
-  );
-  if (!response.ok) {
-    throw new ApiError(response.status, "Ürün filtreleri yüklenemedi");
-  }
-  return response.json() as Promise<ProductFacetsApiResponse>;
+  return response.json() as Promise<MenuProductPageApiResponse>;
 }
 
 export async function getPublicProductRequest(
@@ -1225,10 +1205,14 @@ export async function submitPublicProductRatingRequest(
 }
 
 export async function createQrRequest(payload: CreateQrRequestBody): Promise<CreateQrResponse> {
+  const details =
+    payload.type === "menu" && "businessName" in payload.details
+      ? { ...payload.details, publicOrigin: MENU_APP_ORIGIN }
+      : payload.details;
   const requestBody = {
     qrName: payload.qrName,
     type: payload.type,
-    details: payload.details,
+    details,
   };
   const response = await api.post<CreateQrGatewayResponse>("/features/QR_MENU/qrs", requestBody);
   const now = new Date().toISOString();
@@ -1239,7 +1223,7 @@ export async function createQrRequest(payload: CreateQrRequestBody): Promise<Cre
       id: qrId != null ? String(qrId) : `temp-${Date.now()}`,
       qrName: payload.qrName,
       type: payload.type,
-      details: payload.details,
+      details,
       imgSrc: response.data.imgSrc,
       status: "active",
       createdAt: now,
@@ -1247,7 +1231,9 @@ export async function createQrRequest(payload: CreateQrRequestBody): Promise<Cre
       scans: 0,
     },
     qrId,
-    publicUrl: response.data.publicUrl,
+    publicUrl: response.data.publicUrl
+      ? menuHref({ publicUrl: response.data.publicUrl })
+      : response.data.publicUrl,
     menuId: response.data.menuId,
   };
 }
@@ -1436,6 +1422,7 @@ export interface RevenueChannelDailyPoint {
 }
 
 export interface MenuRevenuePersonnelRow {
+  staffId?: number | null;
   waiterId?: number | null;
   displayName: string;
   revenue?: number | string | null;
@@ -1560,6 +1547,7 @@ export interface MenuWaiterPerformanceProductRow {
 
 export interface MenuWaiterPerformanceRow {
   waiterId?: number | null;
+  staffId?: number | null;
   displayName: string;
   orderCount?: number;
   itemCount?: number;
@@ -1773,6 +1761,7 @@ export interface FullAnalyticsResponse {
     kpis: MenuWaiterPerformanceKpis;
     rows: MenuWaiterPerformanceRow[];
     ranking: {
+      staffId?: number | null;
       waiterId?: number | null;
       displayName: string;
       revenue?: number | string | null;
@@ -1845,6 +1834,7 @@ export interface FullAnalyticsResponse {
   cancellations: {
     byStatus: { status: string; count: number }[];
     byWaiter: {
+      staffId?: number | null;
       waiterId?: number | null;
       displayName: string;
       cancelCount: number;
@@ -1895,6 +1885,7 @@ export interface FullAnalyticsResponse {
     billId?: number | null;
     orderId?: number | null;
     tableId?: number | null;
+    staffId?: number | null;
     waiterId?: number | null;
     productId?: number | null;
     paidAt?: string | null;

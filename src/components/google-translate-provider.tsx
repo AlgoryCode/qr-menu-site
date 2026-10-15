@@ -19,7 +19,7 @@ import {
   type TranslateResponseBody,
   type TranslateTarget,
 } from "@/lib/google-translate";
-import { useMenuLocale } from "@/components/menu-templates/shared/menu-locale";
+import { useMenuLocale } from "@/themes/shared/menu-locale";
 
 type GoogleTranslateContextValue = {
   dict: Record<string, string>;
