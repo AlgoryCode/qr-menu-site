@@ -1,3 +1,19 @@
+import {
+  MENU_THEME_PACK_VERSION,
+  MENU_THEME_STORAGE_FOLDER,
+  PRODUCT_IMAGES_BUCKET,
+  PRODUCT_IMAGES_S3_ENDPOINT,
+  REMOTE_PRODUCT_IMAGES_PUBLIC_BASE,
+} from "@/lib/product-images-constants";
+
+export {
+  MENU_THEME_PACK_VERSION,
+  MENU_THEME_STORAGE_FOLDER,
+  PRODUCT_IMAGES_BUCKET,
+  PRODUCT_IMAGES_S3_ENDPOINT,
+  REMOTE_PRODUCT_IMAGES_PUBLIC_BASE,
+};
+
 const trimTrailingSlash = (s: string) => s.replace(/\/$/, "");
 
 function readRuntimeEnv(name: string): string | undefined {
@@ -83,24 +99,7 @@ function resolveAppUrl(): string {
 
 export const API_BASE_URL = resolveApiBaseUrl();
 
-/**
- * Seaweed/S3 bucket adı (qr-service `STORAGE_BUCKET`).
- * Ürün görselleri: `menus/{menuId}/…` — tema statikleri: `themes/{code}/v1/…`
- */
-export const PRODUCT_IMAGES_BUCKET = "qr-product-images";
-
-/** Bucket içindeki tema klasörü (object key prefix). */
-export const MENU_THEME_STORAGE_FOLDER = "themes";
-
-export const MENU_THEME_PACK_VERSION = "v1";
-
-/** qr-service `STORAGE_S3_ENDPOINT` (yazma sunucu tarafında; menü sitesi yalnızca public okur). */
-export const PRODUCT_IMAGES_S3_ENDPOINT = "https://images.algorycode.com";
-
 const LOCAL_PRODUCT_IMAGES_PUBLIC_BASE = `http://localhost:8888/buckets/${PRODUCT_IMAGES_BUCKET}`;
-
-/** qr-service `STORAGE_PUBLIC_BASE_URL` — tema: …/themes/{code}/v1/… */
-export const REMOTE_PRODUCT_IMAGES_PUBLIC_BASE = `${PRODUCT_IMAGES_S3_ENDPOINT}/${PRODUCT_IMAGES_BUCKET}`;
 
 function resolveProductImagesPublicBaseUrl(): string {
   try {

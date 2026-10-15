@@ -31,9 +31,3 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: ghcr.io/algorycode/qr-menu-site:${{ env.IMAGE_TAG }}
-          build-args: |
-            APP_ENV=prod
-            API_BASE_URL=https://prod.qrapi.algorycode.com
-            QR_AGENT_BASE_URL=http://qr-agent:3200
-            PRODUCT_IMAGES_PUBLIC_BASE=https://images.algorycode.com/qr-product-images
-            MENU_PUBLIC_PATH_STRIP=1

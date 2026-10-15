@@ -1,9 +1,6 @@
 import type { NextConfig } from "next";
 
-/** Prod tema statikleri — qr-service STORAGE_PUBLIC_BASE_URL ile aynı kök. */
-const THEME_STORAGE_PUBLIC_BASE =
-  process.env.PRODUCT_IMAGES_PUBLIC_BASE?.trim().replace(/\/$/, "") ||
-  "https://images.algorycode.com/qr-product-images";
+import { REMOTE_PRODUCT_IMAGES_PUBLIC_BASE } from "./src/lib/product-images-constants";
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -11,12 +8,12 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/menu/menu-assets/themes/:theme/v1/:file",
-        destination: `${THEME_STORAGE_PUBLIC_BASE}/themes/:theme/v1/:file`,
+        destination: `${REMOTE_PRODUCT_IMAGES_PUBLIC_BASE}/themes/:theme/v1/:file`,
         permanent: false,
       },
       {
         source: "/menu-assets/themes/:theme/v1/:file",
-        destination: `${THEME_STORAGE_PUBLIC_BASE}/themes/:theme/v1/:file`,
+        destination: `${REMOTE_PRODUCT_IMAGES_PUBLIC_BASE}/themes/:theme/v1/:file`,
         permanent: false,
       },
       {
