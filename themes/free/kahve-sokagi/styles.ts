@@ -204,6 +204,72 @@ export const KAHVE_SOKAGI_STYLES = `
       animation: none;
     }
   }
+
+  @keyframes ks-success-ring {
+    0% { transform: scale(0.92); opacity: 0.55; }
+    70% { opacity: 0.12; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+  @keyframes ks-success-card-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .pw-success-overlay--kahve {
+    background: color-mix(in srgb, #1a0f08 62%, transparent) !important;
+    backdrop-filter: blur(10px);
+  }
+  .kahve-sokagi-menu.pw-success-card--kahve {
+    padding: 1.75rem 1.35rem 1.35rem;
+    border-color: color-mix(in srgb, var(--ks-secondary) 28%, var(--lx-border));
+    background: linear-gradient(168deg, #fff 0%, var(--ks-surface) 48%, #fff7f0 100%);
+    box-shadow:
+      0 24px 60px rgba(37, 19, 7, 0.35),
+      0 0 0 1px rgba(255, 255, 255, 0.65) inset;
+    animation: ks-success-card-in 0.45s ease-out both;
+  }
+  .kahve-sokagi-menu .pw-success-badge-ring {
+    border: 2px solid color-mix(in srgb, var(--ks-secondary-container) 55%, transparent);
+    animation: ks-success-ring 2s ease-out infinite;
+  }
+  .kahve-sokagi-menu .pw-success-badge {
+    background: var(--lx-gradient-gold);
+    color: #fff;
+    box-shadow: 0 12px 28px rgba(162, 63, 0, 0.32);
+  }
+  .kahve-sokagi-menu .pw-success-title {
+    color: var(--ks-primary);
+  }
+  .kahve-sokagi-menu .pw-success-meta-item {
+    border: 1px solid color-mix(in srgb, var(--lx-border) 85%, transparent);
+    background: color-mix(in srgb, var(--ks-surface-low) 70%, #fff);
+    text-align: left;
+  }
+  .kahve-sokagi-menu .pw-success-meta-label {
+    color: color-mix(in srgb, var(--lx-muted) 88%, transparent);
+  }
+  .kahve-sokagi-menu .pw-success-meta-value {
+    color: var(--ks-primary);
+    line-height: 1.1;
+  }
+  .kahve-sokagi-menu .pw-success-done {
+    border-color: color-mix(in srgb, var(--ks-secondary) 35%, var(--lx-border));
+    background: var(--ks-primary);
+    color: #fff;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .kahve-sokagi-menu .pw-success-done:hover {
+    background: var(--ks-primary-deep);
+  }
+  .kahve-sokagi-menu .pw-success-done:active {
+    transform: scale(0.98);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kahve-sokagi-menu .pw-success-badge-ring,
+    .kahve-sokagi-menu.pw-success-card--kahve {
+      animation: none;
+    }
+  }
 `;
 
 export const KAHVE_SOKAGI_HERO_IMAGE = themePublicAssetUrl("free", "kahve-sokagi", "hero-brand.jpg");
