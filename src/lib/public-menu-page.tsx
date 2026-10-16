@@ -11,17 +11,31 @@ import {
   tarikWaffleMenu,
   VENS_COFFEE_THEME_ID,
 } from "@/lib/petek-waffle-preview";
+import { enrichKahveSokagiMenuProfile } from "@/themes/free/kahve-sokagi/google-reviews-default";
 import type { PublicMenuLandingPanel } from "@/lib/public-menu-paths";
 import { notFound } from "next/navigation";
 
+function applyThemeMenuDefaults(menu: MenuProfileApiItem, themeId: string) {
+  if (themeId === "kahve-sokagi") {
+    return enrichKahveSokagiMenuProfile(menu);
+  }
+  return menu;
+}
+
 function resolvePublicMenuPresentation(menu: MenuProfileApiItem, themeId: string) {
   if (isTarikWafflePreview(menu)) {
-    return { menu: tarikWaffleMenu(menu), themeId: PETEK_WAFFLE_THEME_ID };
+    return {
+      menu: applyThemeMenuDefaults(tarikWaffleMenu(menu), PETEK_WAFFLE_THEME_ID),
+      themeId: PETEK_WAFFLE_THEME_ID,
+    };
   }
   if (isVenscoffeeMenu(menu)) {
-    return { menu, themeId: VENS_COFFEE_THEME_ID };
+    return { menu: applyThemeMenuDefaults(menu, VENS_COFFEE_THEME_ID), themeId: VENS_COFFEE_THEME_ID };
   }
-  return { menu, themeId };
+  return {
+    menu: applyThemeMenuDefaults(menu, themeId),
+    themeId,
+  };
 }
 
 export async function loadPublicMenuPage(

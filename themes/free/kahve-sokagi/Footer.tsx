@@ -7,6 +7,8 @@ import { GoogleReviewsExternalLink } from "@/themes/shared/GoogleReviewsExternal
 
 import { usePublicMenuTheme } from "@/themes/shared/public-menu-theme";
 
+import { resolveKahveSokagiGoogleReviewsUrl } from "./google-reviews-default";
+
 type FooterProps = {
   menu: Pick<MenuProfileApiItem, "phone" | "email" | "address" | "googleReviewsUrl">;
 };
@@ -14,7 +16,7 @@ type FooterProps = {
 export function KahveSokagiFooter({ menu }: FooterProps) {
   const { footerKicker } = usePublicMenuTheme();
   const hasContact = Boolean(menu.address || menu.phone || menu.email);
-  const googleReviewsUrl = menu.googleReviewsUrl?.trim() || null;
+  const googleReviewsUrl = resolveKahveSokagiGoogleReviewsUrl(menu.googleReviewsUrl);
 
   return (
     <footer className="menu-footer mt-auto border-t border-[var(--lx-border)] pb-20">

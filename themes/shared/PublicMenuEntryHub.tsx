@@ -7,6 +7,7 @@ import type { MenuProfileApiItem } from "@/lib/api";
 import { resolveMenuLogoUrl } from "@/lib/menu-assets";
 import { buildPublicMenuCatalogPath } from "@/lib/public-menu-paths";
 import { GoogleReviewsExternalLink } from "@/themes/shared/GoogleReviewsExternalLink";
+import { resolveKahveSokagiGoogleReviewsUrl } from "@/themes/free/kahve-sokagi/google-reviews-default";
 import {
   KAHVE_SOKAGI_HERO_IMAGE,
   KAHVE_SOKAGI_LOGO,
@@ -31,7 +32,9 @@ export function PublicMenuEntryHub({ menu, identifier, tableToken }: PublicMenuE
   const logoSrc =
     resolveMenuLogoUrl(menu.logoUrl) || (isKahve ? kahveHero || kahveLogo : null);
   const menuHref = buildPublicMenuCatalogPath(identifier, { tableToken });
-  const googleReviewsUrl = menu.googleReviewsUrl?.trim() || null;
+  const googleReviewsUrl = isKahve
+    ? resolveKahveSokagiGoogleReviewsUrl(menu.googleReviewsUrl)
+    : menu.googleReviewsUrl?.trim() || null;
 
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-5 py-10">
