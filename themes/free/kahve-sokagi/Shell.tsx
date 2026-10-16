@@ -23,6 +23,7 @@ type ShellProps = {
     | "chefName"
     | "chefDisplayName"
     | "chefAvatarUrl"
+    | "googleReviewsUrl"
   >;
   children: ReactNode;
   homeTab: KahveHomeTab;

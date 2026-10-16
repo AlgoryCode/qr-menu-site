@@ -120,7 +120,11 @@ function MenuShell({
         >
           <MenuProductNavigatorProvider>
             <Suspense fallback={null}>
-              <OrderingProvider identifier={publicId} publicId={publicId}>
+              <OrderingProvider
+                identifier={publicId}
+                publicId={publicId}
+                googleReviewsUrl={menu.googleReviewsUrl}
+              >
                 <CartSheetHostProvider>
                   <CampaignProductIdsProvider
                     campaigns={campaigns}

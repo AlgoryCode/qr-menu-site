@@ -8,6 +8,7 @@ import { Check, Clock3, Loader2, PartyPopper, Sparkles } from "lucide-react";
 import { getOrder } from "@/lib/ordering-api";
 import { produceCampaignReward, type ProduceRewardResponse } from "@/lib/public-campaign-api";
 
+import { GoogleReviewsExternalLink } from "./GoogleReviewsExternalLink";
 import { usePublicMenuTheme } from "./public-menu-theme";
 import { useMenuLocale } from "./menu-locale";
 import { useOrderingOptional } from "./ordering-context";
@@ -33,6 +34,8 @@ export function OrderSuccessOverlay({
   const { t } = useMenuLocale();
   const ordering = useOrderingOptional();
   const tableName = ordering?.tableName ?? null;
+  const googleReviewsUrl = ordering?.googleReviewsUrl ?? null;
+  const showGoogleReviewCta = theme.id === "kahve-sokagi" && Boolean(googleReviewsUrl);
   const [status, setStatus] = useState<string>("SUBMITTED");
   const [campaignHint, setCampaignHint] = useState<string | null>(null);
   const [rewardEligible, setRewardEligible] = useState(false);
@@ -201,6 +204,12 @@ export function OrderSuccessOverlay({
                 </a>
               </>
             ) : null}
+          </div>
+        ) : null}
+
+        {showGoogleReviewCta && googleReviewsUrl ? (
+          <div className="mt-5">
+            <GoogleReviewsExternalLink url={googleReviewsUrl} variant="kahve" />
           </div>
         ) : null}
 

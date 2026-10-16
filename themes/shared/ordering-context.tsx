@@ -52,6 +52,7 @@ export const TABLE_INACTIVE_MESSAGE = "Bu masa şu anda hizmet vermemektedir";
 type OrderingContextValue = {
   identifier: string;
   publicId: string;
+  googleReviewsUrl: string | null;
   hasTableSession: boolean;
   tableName: string | null;
   tableInactive: boolean;
@@ -120,10 +121,17 @@ function selectedOptionsForProduct(
 type OrderingProviderProps = {
   identifier: string;
   publicId: string;
+  googleReviewsUrl?: string | null;
   children: ReactNode;
 };
 
-export function OrderingProvider({ identifier, publicId, children }: OrderingProviderProps) {
+export function OrderingProvider({
+  identifier,
+  publicId,
+  googleReviewsUrl,
+  children,
+}: OrderingProviderProps) {
+  const normalizedGoogleReviewsUrl = googleReviewsUrl?.trim() || null;
   const searchParams = useSearchParams();
   const tableToken = searchParams.get("t")?.trim() || null;
 
@@ -632,6 +640,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
     () => ({
       identifier,
       publicId,
+      googleReviewsUrl: normalizedGoogleReviewsUrl,
       hasTableSession: Boolean(sessionToken) && bootstrapped,
       tableName,
       tableInactive,
@@ -666,6 +675,7 @@ export function OrderingProvider({ identifier, publicId, children }: OrderingPro
       identifier,
       loading,
       localItems,
+      normalizedGoogleReviewsUrl,
       publicId,
       note,
       refreshCart,

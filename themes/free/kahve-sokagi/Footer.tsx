@@ -3,21 +3,26 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import type { MenuProfileApiItem } from "@/lib/api";
+import { GoogleReviewsExternalLink } from "@/themes/shared/GoogleReviewsExternalLink";
 
 import { usePublicMenuTheme } from "@/themes/shared/public-menu-theme";
 
 type FooterProps = {
-  menu: Pick<MenuProfileApiItem, "phone" | "email" | "address">;
+  menu: Pick<MenuProfileApiItem, "phone" | "email" | "address" | "googleReviewsUrl">;
 };
 
 export function KahveSokagiFooter({ menu }: FooterProps) {
   const { footerKicker } = usePublicMenuTheme();
   const hasContact = Boolean(menu.address || menu.phone || menu.email);
+  const googleReviewsUrl = menu.googleReviewsUrl?.trim() || null;
 
   return (
     <footer className="menu-footer mt-auto border-t border-[var(--lx-border)] pb-20">
       <div className="mx-auto max-w-[480px] px-4 py-7">
-        <p className="text-center text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--ks-secondary)]">
+        <h2 className="text-center font-display text-lg font-bold text-[var(--ks-primary)]">
+          Hakkımızda
+        </h2>
+        <p className="mt-1 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--ks-secondary)]">
           {footerKicker}
         </p>
         {hasContact ? (
@@ -46,6 +51,11 @@ export function KahveSokagiFooter({ menu }: FooterProps) {
                 {menu.email}
               </a>
             ) : null}
+          </div>
+        ) : null}
+        {googleReviewsUrl ? (
+          <div className="mt-5 px-1">
+            <GoogleReviewsExternalLink url={googleReviewsUrl} variant="kahve" label="Google Yorumlar" />
           </div>
         ) : null}
         <p className="mt-5 text-center text-xs text-[var(--lx-muted)]">
