@@ -38,6 +38,7 @@ export function LuxuryProductDetailView({
 }: ProductDetailViewProps) {
   const theme = usePublicMenuTheme();
   const isLuxury = theme.id === "luxury";
+  const isKahve = theme.id === "kahve-sokagi";
   const isEditorial = theme.layout === "editorial";
   const isElixir = theme.layout === "elixir";
   const leafCategory = resolveProductNavCategory(categories, product);
@@ -68,7 +69,15 @@ export function LuxuryProductDetailView({
           </div>
         </div>
       ) : (
-        <div className={`relative w-full overflow-hidden bg-[var(--lx-card)] ${isElixir ? "h-[65vh] rounded-b-[40px]" : "h-52 sm:h-72 lg:h-80"}`}>
+        <div
+          className={`relative w-full overflow-hidden bg-[var(--lx-card)] ${
+            isElixir
+              ? "h-[65vh] rounded-b-[40px]"
+              : isKahve
+                ? "h-64 sm:h-80 lg:h-96"
+                : "h-52 sm:h-72 lg:h-80"
+          }`}
+        >
           {product.imageUrl ? (
             <img
               src={product.imageUrl}
@@ -80,7 +89,13 @@ export function LuxuryProductDetailView({
               ◆
             </div>
           )}
-          <div className={`absolute inset-0 ${isElixir ? "bg-gradient-to-b from-[#10102e]/30 via-transparent to-[#10102e]/90" : "bg-gradient-to-b from-[color-mix(in_oklch,var(--lx-bg)_50%,transparent)] to-[var(--lx-bg)]"}`} />
+          {isElixir ? (
+            <div className="absolute inset-0 bg-gradient-to-b from-[#10102e]/30 via-transparent to-[#10102e]/90" />
+          ) : isKahve ? (
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/25 to-transparent" />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-b from-[color-mix(in_oklch,var(--lx-bg)_50%,transparent)] to-[var(--lx-bg)]" />
+          )}
           <LuxuryBackButton onClick={onBack} className="absolute left-3 top-3" />
         </div>
       )}
