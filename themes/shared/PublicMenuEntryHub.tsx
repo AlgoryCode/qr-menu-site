@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { MapPin, UtensilsCrossed } from "lucide-react";
+import { UtensilsCrossed } from "lucide-react";
 
 import type { MenuProfileApiItem } from "@/lib/api";
 import { resolveMenuLogoUrl } from "@/lib/menu-assets";
-import {
-  buildPublicMenuCatalogPath,
-  publicMenuReviewsPath,
-} from "@/lib/public-menu-paths";
+import { buildPublicMenuCatalogPath } from "@/lib/public-menu-paths";
+import { GoogleReviewsExternalLink } from "@/themes/shared/GoogleReviewsExternalLink";
 import {
   KAHVE_SOKAGI_HERO_IMAGE,
   KAHVE_SOKAGI_LOGO,
@@ -34,7 +32,6 @@ export function PublicMenuEntryHub({ menu, identifier, tableToken }: PublicMenuE
     resolveMenuLogoUrl(menu.logoUrl) || (isKahve ? kahveHero || kahveLogo : null);
   const menuHref = buildPublicMenuCatalogPath(identifier, { tableToken });
   const googleReviewsUrl = menu.googleReviewsUrl?.trim() || null;
-  const reviewsHref = googleReviewsUrl ? publicMenuReviewsPath(identifier) : null;
 
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-5 py-10">
@@ -80,18 +77,17 @@ export function PublicMenuEntryHub({ menu, identifier, tableToken }: PublicMenuE
             <UtensilsCrossed className="h-5 w-5" strokeWidth={2} />
             {t.menuTitle}
           </Link>
-          {reviewsHref ? (
-            <Link
-              href={reviewsHref}
+          {googleReviewsUrl ? (
+            <GoogleReviewsExternalLink
+              url={googleReviewsUrl}
+              variant={isKahve ? "kahve" : "outline"}
+              label="Google Yorumlar"
               className={
                 isKahve
-                  ? "inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[var(--ks-secondary)] bg-white px-5 py-4 text-base font-bold text-[var(--ks-secondary)] transition active:scale-[0.99]"
-                  : "inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--lx-border)] bg-[color-mix(in_oklch,var(--lx-card)_80%,transparent)] px-5 py-4 text-base font-semibold text-[var(--lx-fg)] transition hover:border-[color-mix(in_oklch,var(--lx-gold)_45%,transparent)]"
+                  ? "rounded-2xl px-5 py-4 text-base font-bold"
+                  : "rounded-xl px-5 py-4 text-base font-semibold"
               }
-            >
-              <MapPin className="h-5 w-5" strokeWidth={2} />
-              Google Yorumlar
-            </Link>
+            />
           ) : null}
         </div>
       </div>

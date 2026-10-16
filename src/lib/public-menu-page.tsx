@@ -4,6 +4,7 @@ import { PublicMenuSatelliteScreen } from "@/themes/shared/PublicMenuSatelliteSc
 import MenuUnavailableView from "@/components/menu-templates/MenuUnavailableView";
 import type { MenuProfileApiItem } from "@/lib/api";
 import { fetchPublicMenu } from "@/lib/public-menu-fetch";
+import { applyKofteciGoogleReviewsUrl } from "@/lib/kofteci-google-reviews";
 import {
   isTarikWafflePreview,
   isVenscoffeeMenu,
@@ -16,12 +17,15 @@ import { notFound } from "next/navigation";
 
 function resolvePublicMenuPresentation(menu: MenuProfileApiItem, themeId: string) {
   if (isTarikWafflePreview(menu)) {
-    return { menu: tarikWaffleMenu(menu), themeId: PETEK_WAFFLE_THEME_ID };
+    return {
+      menu: applyKofteciGoogleReviewsUrl(tarikWaffleMenu(menu)),
+      themeId: PETEK_WAFFLE_THEME_ID,
+    };
   }
   if (isVenscoffeeMenu(menu)) {
-    return { menu, themeId: VENS_COFFEE_THEME_ID };
+    return { menu: applyKofteciGoogleReviewsUrl(menu), themeId: VENS_COFFEE_THEME_ID };
   }
-  return { menu, themeId };
+  return { menu: applyKofteciGoogleReviewsUrl(menu), themeId };
 }
 
 export async function loadPublicMenuPage(
