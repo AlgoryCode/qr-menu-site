@@ -21,6 +21,10 @@ export type PublicMenuLandingPanel = Exclude<PublicMenuNavKey, "menu">;
 
 const LEGACY_MENU_PREFIX = "/menu/";
 
+export function publicMenuHubPath(identifier: number | string) {
+  return `/${identifier}`;
+}
+
 export function publicMenuPath(identifier: number | string) {
   return `/${identifier}/menu`;
 }

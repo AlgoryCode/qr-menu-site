@@ -129,6 +129,10 @@ export async function renderPublicMenuSatellite(
     result.data.themeId,
   );
 
+  if (panel === "reviews" && !menu.googleReviewsUrl?.trim()) {
+    notFound();
+  }
+
   return (
     <PublicMenuSatelliteScreen
       menu={menu}

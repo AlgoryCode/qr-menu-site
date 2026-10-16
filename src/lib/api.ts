@@ -543,6 +543,7 @@ export interface MenuProfileApiItem {
   phone?: string;
   email?: string;
   address?: string;
+  googleReviewsUrl?: string | null;
   publicUrl: string;
   active: boolean;
   ratingAvg?: number | string | null;
@@ -1115,6 +1116,7 @@ export interface MenuUpdateRequestBody {
   phone?: string;
   email?: string;
   address?: string;
+  googleReviewsUrl?: string | null;
   active?: boolean;
 }
 

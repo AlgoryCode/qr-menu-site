@@ -103,7 +103,11 @@ export function MenuLandingScreens({
         <ContactPanel menu={menu} className={formClassName} itemClassName={contactItemClassName} />
       ) : null}
       {panel === "reviews" ? (
-        <GoogleReviewsPanel businessName={menu.businessName} address={menu.address} />
+        <GoogleReviewsPanel
+          businessName={menu.businessName}
+          address={menu.address}
+          googleReviewsUrl={menu.googleReviewsUrl}
+        />
       ) : null}
     </MenuLandingPanelShell>
   );

@@ -5,7 +5,17 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/menu/:publicId",
+        destination: "/:publicId",
+        permanent: true,
+      },
+      {
         source: "/menu/:publicId/content",
+        destination: "/:publicId/menu",
+        permanent: true,
+      },
+      {
+        source: "/:publicId/content",
         destination: "/:publicId/menu",
         permanent: true,
       },

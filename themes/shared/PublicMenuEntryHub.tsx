@@ -33,7 +33,8 @@ export function PublicMenuEntryHub({ menu, identifier, tableToken }: PublicMenuE
   const logoSrc =
     resolveMenuLogoUrl(menu.logoUrl) || (isKahve ? kahveHero || kahveLogo : null);
   const menuHref = buildPublicMenuCatalogPath(identifier, { tableToken });
-  const reviewsHref = publicMenuReviewsPath(identifier);
+  const googleReviewsUrl = menu.googleReviewsUrl?.trim() || null;
+  const reviewsHref = googleReviewsUrl ? publicMenuReviewsPath(identifier) : null;
 
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-5 py-10">
@@ -79,17 +80,19 @@ export function PublicMenuEntryHub({ menu, identifier, tableToken }: PublicMenuE
             <UtensilsCrossed className="h-5 w-5" strokeWidth={2} />
             {t.menuTitle}
           </Link>
-          <Link
-            href={reviewsHref}
-            className={
-              isKahve
-                ? "inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[var(--ks-secondary)] bg-white px-5 py-4 text-base font-bold text-[var(--ks-secondary)] transition active:scale-[0.99]"
-                : "inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--lx-border)] bg-[color-mix(in_oklch,var(--lx-card)_80%,transparent)] px-5 py-4 text-base font-semibold text-[var(--lx-fg)] transition hover:border-[color-mix(in_oklch,var(--lx-gold)_45%,transparent)]"
-            }
-          >
-            <MapPin className="h-5 w-5" strokeWidth={2} />
-            Google Yorumlar
-          </Link>
+          {reviewsHref ? (
+            <Link
+              href={reviewsHref}
+              className={
+                isKahve
+                  ? "inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[var(--ks-secondary)] bg-white px-5 py-4 text-base font-bold text-[var(--ks-secondary)] transition active:scale-[0.99]"
+                  : "inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--lx-border)] bg-[color-mix(in_oklch,var(--lx-card)_80%,transparent)] px-5 py-4 text-base font-semibold text-[var(--lx-fg)] transition hover:border-[color-mix(in_oklch,var(--lx-gold)_45%,transparent)]"
+              }
+            >
+              <MapPin className="h-5 w-5" strokeWidth={2} />
+              Google Yorumlar
+            </Link>
+          ) : null}
         </div>
       </div>
     </div>

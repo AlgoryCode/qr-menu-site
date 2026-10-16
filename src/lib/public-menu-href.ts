@@ -12,6 +12,9 @@ function pathOf(url: string) {
   const suffix = match?.[2] ?? "";
   if (pathname.endsWith("/content")) pathname = pathname.slice(0, -"/content".length);
   pathname = normalizeLegacyPublicMenuPath(pathname);
+  if (/^\/[^/]+$/.test(pathname)) {
+    pathname = `${pathname}/menu`;
+  }
   return `${pathname}${suffix}`;
 }
 

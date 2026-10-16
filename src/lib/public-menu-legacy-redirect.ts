@@ -6,6 +6,7 @@ import {
   legacyCategoryQueryPath,
   publicMenuContactPath,
   publicMenuFeedbackPath,
+  publicMenuHubPath,
   publicMenuReservationPath,
   publicMenuReviewsPath,
   type PublicMenuLandingPanel,
@@ -27,11 +28,9 @@ export function redirectLegacyPublicMenuEntry(
 ) {
   const canonical = legacyCategoryQueryPath(identifier, searchParams);
   if (canonical) redirect(canonical);
-  redirect(
-    buildPublicMenuCatalogPath(identifier, {
-      tableToken: firstSearchParam(searchParams.t),
-    }),
-  );
+  const tableToken = firstSearchParam(searchParams.t);
+  const hub = publicMenuHubPath(identifier);
+  redirect(tableToken ? `${hub}?t=${encodeURIComponent(tableToken)}` : hub);
 }
 
 export function redirectLegacyPublicMenuPanel(
