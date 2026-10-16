@@ -29,10 +29,10 @@ export const THEME_STATIC_ASSETS: Partial<
   "clever-dish-scribe": { files: ["hero.svg"], keys: { hero: "hero.svg" } },
   "maison-noir": { files: ["hero.jpg"], keys: { hero: "hero.jpg" } },
   "kahve-sokagi": {
-    files: ["hero-storefront.png", "hero.png", "logo.png", "yerli-uretim.png"],
+    files: ["hero-brand.jpg", "hero-storefront.png", "hero.png", "logo.jpg", "logo.png", "yerli-uretim.png"],
     keys: {
-      hero: "hero-storefront.png",
-      logo: "logo.png",
+      hero: "hero-brand.jpg",
+      logo: "logo.jpg",
       "yerli-uretim": "yerli-uretim.png",
     },
   },

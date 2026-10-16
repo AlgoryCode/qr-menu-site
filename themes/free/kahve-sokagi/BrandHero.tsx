@@ -1,18 +1,13 @@
 "use client";
 
 import type { MenuProfileApiItem } from "@/lib/api";
-import { resolveMenuHeroImage, resolveMenuLogoUrl } from "@/lib/menu-assets";
+import { resolveMenuLogoUrl } from "@/lib/menu-assets";
 import { useMenuLocale } from "@/themes/shared/menu-locale";
 import { useMenuThemePackAssetUrl } from "@/themes/shared/MenuThemePackProvider";
-import { usePublicMenuTheme } from "@/themes/shared/public-menu-theme";
-import {
-  KAHVE_SOKAGI_HERO_IMAGE,
-  KAHVE_SOKAGI_LOGO,
-  KAHVE_SOKAGI_YERLI_URETIM,
-} from "./styles";
+import { KAHVE_SOKAGI_HERO_IMAGE, KAHVE_SOKAGI_YERLI_URETIM } from "./styles";
 
 type KahveBrandHeroProps = {
-  menu: Pick<MenuProfileApiItem, "businessName" | "logoUrl" | "coverUrl" | "updatedAt">;
+  menu: Pick<MenuProfileApiItem, "businessName" | "logoUrl" | "updatedAt">;
   onBrandClick?: () => void;
 };
 
@@ -27,42 +22,25 @@ function formatMenuUpdatedAt(value: string | null | undefined, locale: string): 
   }).format(date);
 }
 
-export function KahveBrandHero({ menu, onBrandClick }: KahveBrandHeroProps) {
-  const theme = usePublicMenuTheme();
+export function KahveBrandHero({ menu }: KahveBrandHeroProps) {
   const { t, locale } = useMenuLocale();
-  const logoFallback = useMenuThemePackAssetUrl("logo", KAHVE_SOKAGI_LOGO);
+  const heroFallback = useMenuThemePackAssetUrl("hero", KAHVE_SOKAGI_HERO_IMAGE);
   const yerliUretimSrc = useMenuThemePackAssetUrl("yerli-uretim", KAHVE_SOKAGI_YERLI_URETIM);
-  const logoSrc = resolveMenuLogoUrl(menu.logoUrl) || logoFallback;
-  const heroSrc = resolveMenuHeroImage(menu.coverUrl, theme.heroImage || KAHVE_SOKAGI_HERO_IMAGE);
+  const heroSrc = resolveMenuLogoUrl(menu.logoUrl) || heroFallback;
   const updatedLabel = formatMenuUpdatedAt(menu.updatedAt, locale);
 
   return (
     <header className="relative w-full overflow-hidden rounded-b-[2rem] shadow-[var(--ks-hero-shadow)]">
-      <div className="relative aspect-[5/4] w-full sm:aspect-[4/3]">
+      <div className="relative aspect-[5/4] w-full bg-[var(--ks-surface)] sm:aspect-[4/3]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={heroSrc}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          alt={menu.businessName}
+          className="absolute inset-0 h-full w-full object-contain object-center p-5 sm:p-7"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/15 to-[#200e04]/70" />
-
-        <button
-          type="button"
-          onClick={onBrandClick}
-          aria-label={menu.businessName}
-          className="absolute left-1/2 top-1/2 z-10 flex h-[42%] w-[42%] max-h-44 max-w-44 -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-[1.25rem] border border-white/40 bg-white p-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)] transition active:scale-[0.98] sm:h-44 sm:w-44"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={logoSrc}
-            alt={menu.businessName}
-            className="h-full w-full object-contain"
-          />
-        </button>
 
         {updatedLabel ? (
-          <div className="absolute bottom-3 left-3 z-10 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white backdrop-blur-md sm:bottom-4 sm:left-4 sm:text-[11px]">
+          <div className="absolute bottom-3 left-3 z-10 rounded-full border border-[var(--lx-border)] bg-white/90 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-[var(--ks-primary)] shadow-sm backdrop-blur-sm sm:bottom-4 sm:left-4 sm:text-[11px]">
             {t.lastUpdated}: {updatedLabel}
           </div>
         ) : null}
@@ -71,7 +49,7 @@ export function KahveBrandHero({ menu, onBrandClick }: KahveBrandHeroProps) {
         <img
           src={yerliUretimSrc}
           alt="Yerli Üretim"
-          className="absolute bottom-3 right-3 z-10 h-9 w-auto rounded-sm shadow-[0_6px_16px_rgba(0,0,0,0.35)] sm:bottom-4 sm:right-4 sm:h-11"
+          className="absolute bottom-3 right-3 z-10 h-9 w-auto rounded-sm shadow-[0_6px_16px_rgba(0,0,0,0.15)] sm:bottom-4 sm:right-4 sm:h-11"
         />
       </div>
     </header>

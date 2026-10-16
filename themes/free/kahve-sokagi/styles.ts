@@ -174,8 +174,8 @@ export const KAHVE_SOKAGI_STYLES = `
   }
 `;
 
-export const KAHVE_SOKAGI_HERO_IMAGE = themePublicAssetUrl("free", "kahve-sokagi", "hero-storefront.png");
-export const KAHVE_SOKAGI_LOGO = themePublicAssetUrl("free", "kahve-sokagi", "logo.png");
+export const KAHVE_SOKAGI_HERO_IMAGE = themePublicAssetUrl("free", "kahve-sokagi", "hero-brand.jpg");
+export const KAHVE_SOKAGI_LOGO = themePublicAssetUrl("free", "kahve-sokagi", "logo.jpg");
 export const KAHVE_SOKAGI_YERLI_URETIM = themePublicAssetUrl("free", "kahve-sokagi", "yerli-uretim.png");
 
 export const KAHVE_SOKAGI_CATEGORY_MARKS = [

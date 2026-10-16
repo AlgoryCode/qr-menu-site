@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PASS_PREFIXES = ["/menu/", "/menu-assets", "/api", "/_next", "/themes"];
+const PASS_PREFIXES = ["/menu/", "/menu-assets", "/api", "/_next", "/themes", "/health"];
 
 export function middleware(request: NextRequest) {
   if (process.env.MENU_PUBLIC_PATH_STRIP !== "1") {
