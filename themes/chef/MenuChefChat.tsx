@@ -454,7 +454,7 @@ export function MenuChefChat({
     loading: catalogLoading,
     error: catalogError,
     ready: catalogReady,
-  } = useChefChatCatalog(open);
+  } = useChefChatCatalog(open, publicId);
   const resolveChefChatProducts = useResolveChefChatProducts(publicId, chefMenuProducts);
   const saved = getChefChatSession(publicId);
   const petekWelcomeText = menuLocale?.locale === "en"

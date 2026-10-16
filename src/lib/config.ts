@@ -41,7 +41,13 @@ function resolveApiBaseUrl(): string {
     if (appUrl) {
       const host = new URL(appUrl).hostname.toLowerCase();
       if (host.includes("stage.")) return STAGE_API_BASE;
-      if (host.includes("prod.") || host === "qr.algorycode.com") return PROD_API_BASE;
+      if (
+        host.includes("prod.") ||
+        host === "qr.algorycode.com" ||
+        host === "menu.algorycode.com"
+      ) {
+        return PROD_API_BASE;
+      }
     }
   } catch {
     // ignore
@@ -180,9 +186,26 @@ export const QR_MCP_BASE_URL = resolveQrMcpBaseUrl();
 
 export const QR_MCP_API_KEY = process.env.QR_MCP_API_KEY?.trim() ?? "";
 
+const STAGE_QR_AGENT_BASE = "https://stage.qr-agent.algorycode.com";
+const PROD_QR_AGENT_BASE = "https://prod.qr-agent.algorycode.com";
+
 function resolveQrAgentBaseUrl(): string {
   const fromEnv = process.env.QR_AGENT_BASE_URL?.trim();
   if (fromEnv) return trimTrailingSlash(fromEnv);
+
+  const deployEnv = readDeployEnv();
+  if (deployEnv === "stage" || deployEnv === "staging") return STAGE_QR_AGENT_BASE;
+  if (deployEnv === "prod" || deployEnv === "production") return PROD_QR_AGENT_BASE;
+
+  try {
+    const apiHost = new URL(resolveApiBaseUrl()).hostname.toLowerCase();
+    if (apiHost.startsWith("stage.")) return STAGE_QR_AGENT_BASE;
+    if (apiHost.startsWith("prod.")) return PROD_QR_AGENT_BASE;
+  } catch {
+    // fall through
+  }
+
+  if (process.env.NODE_ENV === "production") return PROD_QR_AGENT_BASE;
   return "http://localhost:3200";
 }
 

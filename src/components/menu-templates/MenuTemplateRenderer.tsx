@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo } from "react";
 
 import { useGoogleTranslateOptional } from "@/components/google-translate-provider";
 import { useMenuVisitAnalytics } from "@/hooks/use-menu-visit-analytics";
+import { useMenuProductSession } from "@/hooks/use-menu-product-session";
 import {
   collectMenuProfileTexts,
   localizeMenuProfile,
@@ -94,6 +95,7 @@ function MenuShell({
   categories = [],
   themeId,
   identifier,
+  productTotalElements,
   campaigns = [],
   chefRecommendations = [],
   popularProducts = [],
@@ -102,6 +104,11 @@ function MenuShell({
   const publicId = identifier ?? menu.publicId ?? "";
   const analytics = useMenuVisitAnalytics(publicId);
   const { dir } = useMenuLocale();
+  const catalogTotal =
+    productTotalElements && productTotalElements > 0
+      ? productTotalElements
+      : products.length;
+  useMenuProductSession(publicId, catalogTotal);
 
   return (
     <PublicMenuThemeProvider themeId={resolvedThemeId}>

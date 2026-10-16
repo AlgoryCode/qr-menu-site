@@ -5,7 +5,7 @@ import { callChefAgentChat } from "@/lib/chef/call-chef-agent-chat";
 import { chefSearchRequestBodySchema } from "@/lib/chef/chef-search-request-schema";
 import { inferRecommendationIntent } from "@/lib/chef/infer-recommendation-intent";
 import { processChefAgentSearch } from "@/lib/chef/process-chef-agent-search";
-import { fetchPublicMenuProducts } from "@/lib/chef/fetch-public-menu-products-server";
+import { resolveMenuProductsForChefSearch } from "@/lib/chef/resolve-menu-products-for-chef-search";
 import type { MenuProductApiItem } from "@/lib/api";
 
 export async function POST(req: Request) {
@@ -22,10 +22,16 @@ export async function POST(req: Request) {
     }
 
     const clientMenuProducts = parsed.data.menuProducts as MenuProductApiItem[] | undefined;
-    const menuProducts =
-      clientMenuProducts && clientMenuProducts.length > 0
-        ? clientMenuProducts
-        : await fetchPublicMenuProducts(parsed.data.publicId);
+    const menuProducts = await resolveMenuProductsForChefSearch(
+      parsed.data.publicId,
+      clientMenuProducts,
+    );
+    if (menuProducts.length === 0) {
+      return NextResponse.json(
+        { message: "Menü ürünleri yüklenemedi. Lütfen sayfayı yenileyip tekrar deneyin." },
+        { status: 503 },
+      );
+    }
 
     const upstream = await callChefAgentChat({
       publicId: parsed.data.publicId,
