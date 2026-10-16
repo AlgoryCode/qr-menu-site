@@ -96,79 +96,111 @@ export const KAHVE_SOKAGI_STYLES = `
   }
   .kahve-sokagi-menu input::placeholder, .kahve-sokagi-menu textarea::placeholder { color: var(--lx-muted); }
 
-  @keyframes ks-ai-shimmer {
-    0% { background-position: 0% 50%; }
-    100% { background-position: 200% 50%; }
+  @keyframes ks-ai-fab-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.55; }
+    50% { transform: scale(1.06); opacity: 0.85; }
   }
-  @keyframes ks-ai-dot {
-    0%, 100% { opacity: 0.45; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.35); }
-  }
-  @keyframes ks-ai-spark {
-    0%, 100% { opacity: 0.75; transform: rotate(0deg) scale(1); }
-    50% { opacity: 1; transform: rotate(8deg) scale(1.08); }
+  @keyframes ks-ai-fab-spark {
+    0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.9; }
+    50% { transform: rotate(12deg) scale(1.05); opacity: 1; }
   }
 
-  .kahve-sokagi-menu .ks-ai-ask-btn {
+  .kahve-sokagi-menu .ks-ai-ask-fab {
     position: relative;
-    display: inline-flex;
-    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
     border: 0;
-    padding: 1.5px;
-    border-radius: 9999px;
-    background-image: linear-gradient(110deg, #fc7127, #fcd34d, #a23f00, #fc7127);
-    background-size: 220% 100%;
-    animation: ks-ai-shimmer 3.2s linear infinite;
-    box-shadow: 0 4px 14px rgba(162, 63, 0, 0.18);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s ease;
   }
-  .kahve-sokagi-menu .ks-ai-ask-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(162, 63, 0, 0.24);
+  .kahve-sokagi-menu .ks-ai-ask-fab:hover {
+    transform: translateY(-2px);
   }
-  .kahve-sokagi-menu .ks-ai-ask-btn:active {
-    transform: scale(0.97);
+  .kahve-sokagi-menu .ks-ai-ask-fab:active {
+    transform: scale(0.96);
   }
-  .kahve-sokagi-menu .ks-ai-ask-btn:disabled {
+  .kahve-sokagi-menu .ks-ai-ask-fab:disabled {
     opacity: 0;
     pointer-events: none;
   }
-  .kahve-sokagi-menu .ks-ai-ask-btn__shell {
-    display: inline-flex;
+  .kahve-sokagi-menu .ks-ai-ask-fab__halo {
+    position: absolute;
+    top: 0.15rem;
+    left: 50%;
+    width: 3.65rem;
+    height: 3.65rem;
+    margin-left: -1.825rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(252, 113, 39, 0.35) 0%, rgba(252, 113, 39, 0) 70%);
+    animation: ks-ai-fab-pulse 2.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .kahve-sokagi-menu .ks-ai-ask-fab__body {
+    position: relative;
+    display: flex;
     align-items: center;
-    gap: 0.3rem;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
     border-radius: 9999px;
-    background: #311908;
-    padding: 0.4rem 0.65rem 0.4rem 0.5rem;
-    color: #fff;
+    background: linear-gradient(145deg, #3d1c0a 0%, #251307 55%, #311908 100%);
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px rgba(252, 113, 39, 0.45),
+      0 10px 24px rgba(49, 25, 8, 0.35);
   }
-  .kahve-sokagi-menu .ks-ai-ask-btn__dot {
-    width: 0.35rem;
-    height: 0.35rem;
+  .kahve-sokagi-menu .ks-ai-ask-fab__avatar {
+    width: 2rem;
+    height: 2rem;
     border-radius: 9999px;
-    background: #4ade80;
-    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
-    animation: ks-ai-dot 1.8s ease-in-out infinite;
+    object-fit: cover;
   }
-  .kahve-sokagi-menu .ks-ai-ask-btn__spark {
-    width: 0.8rem;
-    height: 0.8rem;
+  .kahve-sokagi-menu .ks-ai-ask-fab__spark {
+    width: 1.35rem;
+    height: 1.35rem;
     color: #fcd34d;
-    flex-shrink: 0;
-    animation: ks-ai-spark 2.4s ease-in-out infinite;
+    animation: ks-ai-fab-spark 2.6s ease-in-out infinite;
   }
-  .kahve-sokagi-menu .ks-ai-ask-btn__label {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    line-height: 1;
+  .kahve-sokagi-menu .ks-ai-ask-fab__badge {
+    position: absolute;
+    right: -0.15rem;
+    top: -0.1rem;
+    min-width: 1.25rem;
+    padding: 0.1rem 0.3rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #fc7127, #fcd34d);
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #251307;
+    box-shadow: 0 2px 6px rgba(162, 63, 0, 0.35);
+  }
+  .kahve-sokagi-menu .ks-ai-ask-fab__caption {
+    display: none;
+    max-width: 4.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
-    color: #fff;
+    font-size: 0.5625rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ks-secondary);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  @media (min-width: 400px) {
+    .kahve-sokagi-menu .ks-ai-ask-fab__caption {
+      display: block;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .kahve-sokagi-menu .ks-ai-ask-btn,
-    .kahve-sokagi-menu .ks-ai-ask-btn__dot,
-    .kahve-sokagi-menu .ks-ai-ask-btn__spark {
+    .kahve-sokagi-menu .ks-ai-ask-fab__halo,
+    .kahve-sokagi-menu .ks-ai-ask-fab__spark {
       animation: none;
     }
   }

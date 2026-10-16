@@ -37,22 +37,12 @@ export function KahveBottomNav({
   const featuredActive = activeTab.type === KAHVE_FEATURED_TAB;
 
   return (
-    <nav className="fixed bottom-0 z-50 w-full border-t border-[var(--lx-border)] bg-[color-mix(in_srgb,var(--ks-surface)_95%,transparent)] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_16px_rgba(49,25,8,0.05)] backdrop-blur-xl">
-      <div className="relative mx-auto grid h-14 max-w-[480px] grid-cols-5 items-center px-1">
-        <NavItem
-          active={menuActive}
-          label={t.menuTitle}
-          onClick={() => onSelectTab({ type: KAHVE_ALL_TAB })}
-          icon={<Utensils className="h-5 w-5" strokeWidth={menuActive ? 2.25 : 1.75} />}
-        />
-        <NavItem
-          active={featuredActive}
-          label={t.popular}
-          onClick={() => onSelectTab({ type: KAHVE_FEATURED_TAB })}
-          icon={<Flame className="h-5 w-5" strokeWidth={featuredActive ? 2.25 : 1.75} />}
-        />
-
-        <div className="flex items-center justify-center">
+    <nav
+      className="fixed bottom-0 z-50 w-full border-t border-[var(--lx-border)] bg-[color-mix(in_srgb,var(--ks-surface)_96%,transparent)] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_20px_rgba(49,25,8,0.08)] backdrop-blur-xl"
+      aria-label="Menü gezintisi"
+    >
+      <div className="relative mx-auto h-[3.75rem] max-w-[480px] px-1">
+        <div className="absolute left-1/2 top-0 z-[60] -translate-x-1/2 -translate-y-[42%]">
           <KahveChefAskButton
             publicId={publicId}
             chefName={chefName}
@@ -61,25 +51,39 @@ export function KahveBottomNav({
           />
         </div>
 
-        <NavItem
-          active={false}
-          label="Hakkımızda"
-          onClick={onAbout}
-          icon={<Store className="h-5 w-5" strokeWidth={1.75} />}
-        />
-        <NavItem
-          active={false}
-          label={ordering ? t.cart : "Garson"}
-          onClick={() => {
-            if (ordering && ordering.cartCount > 0) {
-              ordering.setCartOpen(true);
-              return;
-            }
-            onCallWaiter();
-          }}
-          icon={<Bell className="h-5 w-5" strokeWidth={1.75} />}
-          badge={ordering && ordering.cartCount > 0 ? ordering.cartCount : undefined}
-        />
+        <div className="grid h-full grid-cols-4 items-end pb-1">
+          <NavItem
+            active={menuActive}
+            label={t.menuTitle}
+            onClick={() => onSelectTab({ type: KAHVE_ALL_TAB })}
+            icon={<Utensils className="h-5 w-5" strokeWidth={menuActive ? 2.25 : 1.75} />}
+          />
+          <NavItem
+            active={featuredActive}
+            label={t.popular}
+            onClick={() => onSelectTab({ type: KAHVE_FEATURED_TAB })}
+            icon={<Flame className="h-5 w-5" strokeWidth={featuredActive ? 2.25 : 1.75} />}
+          />
+          <NavItem
+            active={false}
+            label="Hakkımızda"
+            onClick={onAbout}
+            icon={<Store className="h-5 w-5" strokeWidth={1.75} />}
+          />
+          <NavItem
+            active={false}
+            label={ordering ? t.cart : "Garson"}
+            onClick={() => {
+              if (ordering && ordering.cartCount > 0) {
+                ordering.setCartOpen(true);
+                return;
+              }
+              onCallWaiter();
+            }}
+            icon={<Bell className="h-5 w-5" strokeWidth={1.75} />}
+            badge={ordering && ordering.cartCount > 0 ? ordering.cartCount : undefined}
+          />
+        </div>
       </div>
     </nav>
   );
@@ -103,11 +107,11 @@ function NavItem({
       type="button"
       onClick={onClick}
       className={cn(
-        "relative flex flex-col items-center justify-center gap-0.5 pb-0.5 transition-colors",
+        "relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 pb-0.5 transition-colors",
         active ? "font-bold text-[var(--ks-secondary)]" : "text-[var(--lx-muted)] hover:text-[var(--ks-primary)]",
       )}
     >
-      <span className="relative">
+      <span className="relative shrink-0">
         {icon}
         {badge != null && badge > 0 ? (
           <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--ks-secondary)] px-1 text-[9px] font-bold text-white">
@@ -115,7 +119,9 @@ function NavItem({
           </span>
         ) : null}
       </span>
-      <span className="text-[10px] tracking-tight">{label}</span>
+      <span className="max-w-[4.75rem] truncate text-center text-[10px] leading-tight tracking-tight">
+        {label}
+      </span>
     </button>
   );
 }

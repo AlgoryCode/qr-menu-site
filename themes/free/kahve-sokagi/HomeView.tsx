@@ -74,10 +74,10 @@ export function KahveSokagiHomeView({
     <div className="mx-auto flex w-full max-w-[480px] flex-col">
       <KahveBrandHero menu={menu} onBrandClick={onBrandClick} />
 
-      <main className="flex flex-col gap-3 px-3.5 pb-32 pt-3">
+      <main className="flex flex-col gap-3 px-3.5 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] pt-3">
         <MenuCampaignRail />
-        <div className="flex items-center gap-2">
-          <div className="relative min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-0 flex-1 basis-[12rem]">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--lx-muted)]"
               strokeWidth={2}

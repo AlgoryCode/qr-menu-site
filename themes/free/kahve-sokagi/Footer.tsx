@@ -19,7 +19,7 @@ export function KahveSokagiFooter({ menu }: FooterProps) {
   const googleReviewsUrl = resolveKahveSokagiGoogleReviewsUrl(menu.googleReviewsUrl);
 
   return (
-    <footer className="menu-footer mt-auto border-t border-[var(--lx-border)] pb-20">
+    <footer className="menu-footer mt-auto border-t border-[var(--lx-border)] pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]">
       <div className="mx-auto max-w-[480px] px-4 py-7">
         <h2 className="text-center font-display text-lg font-bold text-[var(--ks-primary)]">
           Hakkımızda

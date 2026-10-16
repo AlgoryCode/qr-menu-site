@@ -87,17 +87,25 @@ export function KahveChefAskButton({
           setChatMounted(true);
           setOpen(true);
         }}
-        className="ks-ai-ask-btn"
+        className="ks-ai-ask-fab group"
         aria-label={label}
         aria-hidden={open}
         tabIndex={open ? -1 : 0}
         disabled={open}
       >
-        <span className="ks-ai-ask-btn__shell">
-          <span className="ks-ai-ask-btn__dot" aria-hidden />
-          <Sparkles className="ks-ai-ask-btn__spark" strokeWidth={2} aria-hidden />
-          <span className="ks-ai-ask-btn__label">{label}</span>
+        <span className="ks-ai-ask-fab__halo" aria-hidden />
+        <span className="ks-ai-ask-fab__body">
+          {avatarSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatarSrc} alt="" className="ks-ai-ask-fab__avatar" />
+          ) : (
+            <Sparkles className="ks-ai-ask-fab__spark" strokeWidth={2.2} aria-hidden />
+          )}
+          <span className="ks-ai-ask-fab__badge" aria-hidden>
+            AI
+          </span>
         </span>
+        <span className="ks-ai-ask-fab__caption">{label}</span>
       </button>
     </>
   );
