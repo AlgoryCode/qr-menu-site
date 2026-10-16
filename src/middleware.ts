@@ -2,8 +2,24 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PASS_PREFIXES = ["/menu/", "/menu-assets", "/api", "/_next", "/themes", "/health"];
 
+const RESERVED_ROOT_SEGMENTS = new Set([
+  "menu",
+  "api",
+  "themes",
+  "health",
+  "menu-assets",
+  "apple-icon.png",
+  "icon.png",
+]);
+
 function isPublicMenuSlugPath(pathname: string) {
   return /^\/[^/]+\/menu(?:\/|$)/.test(pathname);
+}
+
+function isPublicMenuLandingPath(pathname: string) {
+  const match = pathname.match(/^\/([^/]+)$/);
+  if (!match) return false;
+  return !RESERVED_ROOT_SEGMENTS.has(match[1].toLowerCase());
 }
 
 export function middleware(request: NextRequest) {
@@ -14,7 +30,7 @@ export function middleware(request: NextRequest) {
   if (pathname === "/" || pathname === "/menu") {
     return NextResponse.next();
   }
-  if (isPublicMenuSlugPath(pathname)) {
+  if (isPublicMenuSlugPath(pathname) || isPublicMenuLandingPath(pathname)) {
     return NextResponse.next();
   }
   if (PASS_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {

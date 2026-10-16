@@ -1,4 +1,5 @@
 import { MenuTemplateRenderer } from "@/components/menu-templates/MenuTemplateRenderer";
+import { PublicMenuHubScreen } from "@/themes/shared/PublicMenuHubScreen";
 import { PublicMenuSatelliteScreen } from "@/themes/shared/PublicMenuSatelliteScreen";
 import MenuUnavailableView from "@/components/menu-templates/MenuUnavailableView";
 import type { MenuProfileApiItem } from "@/lib/api";
@@ -67,6 +68,41 @@ export function PublicMenuCatalogView({
       popularProducts={result.data.popularProducts ?? []}
     />
   );
+}
+
+export function PublicMenuHubView({
+  result,
+  tableToken,
+}: {
+  result: Extract<Awaited<ReturnType<typeof loadPublicMenuPage>>, { status: "ok" }>;
+  tableToken?: string;
+}) {
+  const { menu, themeId } = resolvePublicMenuPresentation(
+    result.data.menu,
+    result.data.themeId,
+  );
+
+  return (
+    <PublicMenuHubScreen
+      menu={menu}
+      themeId={themeId}
+      identifier={result.publicId}
+      tableToken={tableToken}
+    />
+  );
+}
+
+export function PublicMenuUnavailableOrHub({
+  result,
+  tableToken,
+}: {
+  result: Awaited<ReturnType<typeof loadPublicMenuPage>>;
+  tableToken?: string;
+}) {
+  if (result.status === "package_inactive") {
+    return <MenuUnavailableView />;
+  }
+  return <PublicMenuHubView result={result} tableToken={tableToken} />;
 }
 
 export function PublicMenuUnavailableOrCatalog({
