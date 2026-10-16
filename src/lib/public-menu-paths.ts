@@ -19,27 +19,47 @@ export type PublicMenuNavKey =
 
 export type PublicMenuLandingPanel = Exclude<PublicMenuNavKey, "menu">;
 
+const LEGACY_MENU_PREFIX = "/menu/";
+
 export function publicMenuPath(identifier: number | string) {
-  return `/menu/${identifier}`;
+  return `/${identifier}/menu`;
 }
 
 /** @deprecated Use publicMenuPath */
 export const menuPath = publicMenuPath;
 
 export function publicMenuReviewsPath(identifier: number | string) {
-  return `/menu/${identifier}/yorumlar`;
+  return `/${identifier}/menu/yorumlar`;
 }
 
 export function publicMenuReservationPath(identifier: number | string) {
-  return `/menu/${identifier}/rezervasyon`;
+  return `/${identifier}/menu/rezervasyon`;
 }
 
 export function publicMenuContactPath(identifier: number | string) {
-  return `/menu/${identifier}/iletisim`;
+  return `/${identifier}/menu/iletisim`;
 }
 
 export function publicMenuFeedbackPath(identifier: number | string) {
-  return `/menu/${identifier}/geri-bildirim`;
+  return `/${identifier}/menu/geri-bildirim`;
+}
+
+/** Maps legacy `/menu/:id/...` paths to `/:id/menu/...`. */
+export function normalizeLegacyPublicMenuPath(pathname: string): string {
+  const trimmed = pathname.replace(/\/$/, "") || "/";
+  if (!trimmed.startsWith(LEGACY_MENU_PREFIX)) {
+    return trimmed;
+  }
+  const rest = trimmed.slice(LEGACY_MENU_PREFIX.length);
+  if (!rest) return trimmed;
+  const slash = rest.indexOf("/");
+  const publicId = slash === -1 ? rest : rest.slice(0, slash);
+  const suffix = slash === -1 ? "" : rest.slice(slash);
+  if (!publicId) return trimmed;
+  if (suffix === "/content") {
+    return publicMenuPath(publicId);
+  }
+  return `${publicMenuPath(publicId)}${suffix}`;
 }
 
 export function firstSearchParam(

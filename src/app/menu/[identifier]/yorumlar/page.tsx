@@ -1,12 +1,12 @@
-import { renderPublicMenuSatellite } from "@/lib/public-menu-page";
+import { redirectLegacyPublicMenuPanel } from "@/lib/public-menu-legacy-redirect";
 
 export const dynamic = "force-dynamic";
 
-export default async function PublicMenuReviewsPage({
+export default async function LegacyPublicMenuReviewsPage({
   params,
 }: {
   params: Promise<{ identifier: string }>;
 }) {
   const { identifier } = await params;
-  return renderPublicMenuSatellite(identifier, "reviews");
+  redirectLegacyPublicMenuPanel(identifier, "reviews");
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildPublicMenuCatalogPath,
   firstSearchParam,
+  normalizeLegacyPublicMenuPath,
   publicMenuActionHrefs,
   publicMenuNavKeyFromPath,
   publicMenuPath,
@@ -10,42 +11,55 @@ import {
 } from "./public-menu-paths";
 
 describe("publicMenuPath", () => {
-  it("uses the public ID as the menu URL", () => {
-    expect(publicMenuPath("cafe-x")).toBe("/menu/cafe-x");
+  it("puts public ID before /menu", () => {
+    expect(publicMenuPath("cafe-x")).toBe("/cafe-x/menu");
+  });
+});
+
+describe("normalizeLegacyPublicMenuPath", () => {
+  it("rewrites legacy menu URLs", () => {
+    expect(normalizeLegacyPublicMenuPath("/menu/cafe-x")).toBe("/cafe-x/menu");
+    expect(normalizeLegacyPublicMenuPath("/menu/cafe-x/yorumlar")).toBe(
+      "/cafe-x/menu/yorumlar",
+    );
+    expect(normalizeLegacyPublicMenuPath("/menu/cafe-x/content")).toBe("/cafe-x/menu");
+  });
+
+  it("leaves canonical paths unchanged", () => {
+    expect(normalizeLegacyPublicMenuPath("/cafe-x/menu")).toBe("/cafe-x/menu");
   });
 });
 
 describe("buildPublicMenuCatalogPath", () => {
   it("opens the catalog on the public ID URL", () => {
-    expect(buildPublicMenuCatalogPath("cafe-x")).toBe("/menu/cafe-x");
+    expect(buildPublicMenuCatalogPath("cafe-x")).toBe("/cafe-x/menu");
   });
 
   it("keeps the table token on the public ID URL", () => {
     expect(buildPublicMenuCatalogPath("cafe-x", { tableToken: "abc" })).toBe(
-      "/menu/cafe-x?t=abc",
+      "/cafe-x/menu?t=abc",
     );
   });
 });
 
 describe("publicMenuNavKeyFromPath", () => {
   it("maps satellite and public ID paths", () => {
-    expect(publicMenuNavKeyFromPath("/menu/cafe-x")).toBe("menu");
-    expect(publicMenuNavKeyFromPath("/menu/cafe-x/yorumlar")).toBe(
-      "reviews",
-    );
+    expect(publicMenuNavKeyFromPath("/cafe-x/menu")).toBe("menu");
+    expect(publicMenuNavKeyFromPath("/cafe-x/menu/yorumlar")).toBe("reviews");
+    expect(publicMenuNavKeyFromPath("/menu/cafe-x/yorumlar")).toBe("reviews");
   });
 });
 
 describe("publicMenuActionHrefs", () => {
   it("uses the public ID for menu and satellite routes for other panels", () => {
     expect(publicMenuActionHrefs("cafe-x")).toEqual({
-      menu: "/menu/cafe-x",
-      reviews: "/menu/cafe-x/yorumlar",
-      reservation: "/menu/cafe-x/rezervasyon",
-      feedback: "/menu/cafe-x/geri-bildirim",
-      contact: "/menu/cafe-x/iletisim",
+      menu: "/cafe-x/menu",
+      reviews: "/cafe-x/menu/yorumlar",
+      reservation: "/cafe-x/menu/rezervasyon",
+      feedback: "/cafe-x/menu/geri-bildirim",
+      contact: "/cafe-x/menu/iletisim",
     });
-    expect(publicMenuReviewsPath("cafe-x")).toBe("/menu/cafe-x/yorumlar");
+    expect(publicMenuReviewsPath("cafe-x")).toBe("/cafe-x/menu/yorumlar");
   });
 });
 

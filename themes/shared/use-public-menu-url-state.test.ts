@@ -79,6 +79,6 @@ describe("public menu category query", () => {
         categoryId: "1000094",
         t: "masa-1",
       }),
-    ).toBe("/menu/scxtG9KR5FrK0RlLjcYPUw?t=masa-1&main=94");
+    ).toBe("/scxtG9KR5FrK0RlLjcYPUw/menu?t=masa-1&main=94");
   });
 });

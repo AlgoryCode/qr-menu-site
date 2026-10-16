@@ -1,5 +1,5 @@
 import { MENU_APP_ORIGIN } from "@/lib/config";
-import { menuPath } from "@/lib/public-menu-paths";
+import { menuPath, normalizeLegacyPublicMenuPath } from "@/lib/public-menu-paths";
 
 function menuLink(path: string) {
   const normalized = path.startsWith("/") ? path : `/${path}`;
@@ -11,6 +11,7 @@ function pathOf(url: string) {
   let pathname = (match?.[1] ?? url).replace(/\/$/, "");
   const suffix = match?.[2] ?? "";
   if (pathname.endsWith("/content")) pathname = pathname.slice(0, -"/content".length);
+  pathname = normalizeLegacyPublicMenuPath(pathname);
   return `${pathname}${suffix}`;
 }
 

@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/menu/:publicId/content",
-        destination: "/menu/:publicId",
+        destination: "/:publicId/menu",
         permanent: true,
       },
       {

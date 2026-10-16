@@ -21,7 +21,7 @@ export const MENU_THEME_PREVIEW_MENU: MenuProfileApiItem = {
   phone: "+90 555 000 0000",
   email: "hello@luxury.dining",
   address: "İstanbul",
-  publicUrl: "/menu/preview",
+  publicUrl: "/preview/menu",
   active: true,
 };
 
