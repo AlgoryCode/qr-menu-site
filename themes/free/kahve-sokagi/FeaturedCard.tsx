@@ -9,8 +9,6 @@ import { useMenuPriceDisplay } from "@/themes/shared/menu-currency";
 import { useMenuLocale } from "@/themes/shared/menu-locale";
 import { useOrderingOptional } from "@/themes/shared/ordering-context";
 
-import { resolveKahveProductImageUrl } from "./product-image-overrides";
-
 type KahveFeaturedCardProps = {
   product: MenuProductApiItem;
   onOpen: (product: MenuProductApiItem) => void;
@@ -23,8 +21,6 @@ export function KahveFeaturedCard({ product, onOpen }: KahveFeaturedCardProps) {
   const [busy, setBusy] = useState(false);
   const unavailable = product.available === false;
   const showAdd = Boolean(ordering && !unavailable);
-  const imageUrl = resolveKahveProductImageUrl(product);
-
   const handleAdd = async () => {
     if (!ordering || unavailable) return;
     setBusy(true);
@@ -83,7 +79,7 @@ export function KahveFeaturedCard({ product, onOpen }: KahveFeaturedCardProps) {
             )}
           </div>
         </div>
-        {imageUrl ? (
+        {product.imageUrl ? (
           <button
             type="button"
             onClick={() => onOpen(product)}
@@ -91,7 +87,7 @@ export function KahveFeaturedCard({ product, onOpen }: KahveFeaturedCardProps) {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={imageUrl}
+              src={product.imageUrl}
               alt=""
               className="h-full w-full object-cover"
             />

@@ -10,8 +10,6 @@ import { useMenuPriceDisplay } from "@/themes/shared/menu-currency";
 import { useMenuLocaleOptional } from "@/themes/shared/menu-locale";
 import { useOrderingOptional } from "@/themes/shared/ordering-context";
 
-import { resolveKahveProductImageUrl } from "./product-image-overrides";
-
 export type KahveProductCardLayout = "grid" | "wide" | "list";
 
 type KahveProductCardProps = {
@@ -63,8 +61,6 @@ export function KahveProductCard({
   const subtitle = productSubtitle(product);
   const footerMeta = productFooterMeta(product, badge);
   const addLabel = locale?.t.addToCart ?? "Sepete Ekle";
-  const imageUrl = resolveKahveProductImageUrl(product);
-
   const handleAdd = async (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     if (!canOrder || !ordering) {
@@ -93,9 +89,9 @@ export function KahveProductCard({
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#ffdbcd]/50 text-xl text-[#a23f00]">
-            {imageUrl ? (
+            {product.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <img src={product.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
             ) : (
               <UtensilsCrossed className="h-4 w-4 opacity-60" strokeWidth={1.75} />
             )}
@@ -144,10 +140,10 @@ export function KahveProductCard({
           onClick={() => onOpen(product)}
           className="relative h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-[#f3e6d8]"
         >
-          {imageUrl ? (
+          {product.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={imageUrl}
+              src={product.imageUrl}
               alt={product.name}
               loading="lazy"
               className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
@@ -209,10 +205,10 @@ export function KahveProductCard({
       <div className="flex flex-1 flex-col justify-between">
         <button type="button" onClick={() => onOpen(product)} className="w-full text-left">
           <div className="relative mb-2 aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#f3e6d8]">
-            {imageUrl ? (
+            {product.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={imageUrl}
+                src={product.imageUrl}
                 alt={product.name}
                 loading="lazy"
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-105"

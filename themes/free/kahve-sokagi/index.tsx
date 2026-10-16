@@ -28,7 +28,6 @@ import type { LuxuryView } from "@/themes/free/luxury/category-utils";
 
 import { KAHVE_ALL_TAB, type KahveHomeTab } from "./category-utils";
 import { KahveSokagiHomeView } from "./HomeView";
-import { withKahveProductImageOverrides } from "./product-image-overrides";
 import { KahveSokagiShell } from "./Shell";
 
 export function KahveSokagiMenuTemplate({
@@ -80,8 +79,7 @@ export function KahveSokagiMenuTemplate({
 
   const selectedProduct = useMemo(() => {
     if (view.type !== "product") return null;
-    const base = resolveSelectedProduct(displayProducts, view.productId, pinnedProduct);
-    return base ? withKahveProductImageOverrides(base) : null;
+    return resolveSelectedProduct(displayProducts, view.productId, pinnedProduct);
   }, [view, displayProducts, pinnedProduct]);
 
   const goHome = () => {
