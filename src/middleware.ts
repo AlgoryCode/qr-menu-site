@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PASS_PREFIXES = ["/menu/", "/menu-assets", "/api", "/_next", "/themes", "/health"];
+const PASS_PREFIXES = ["/menu/", "/menu-assets", "/api", "/_next", "/themes", "/health", "/qr/"];
 
 const RESERVED_ROOT_SEGMENTS = new Set([
+  "qr",
   "menu",
   "api",
   "themes",
