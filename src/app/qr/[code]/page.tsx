@@ -134,7 +134,9 @@ export default async function PublicQrPage({ params }: { params: Promise<{ code:
       </Shell>
     );
   }
-  if (result.qr.type === "link" && isWebUrl(result.qr.content)) {
+  // A link, or a location given as a map link (e.g. a Google Maps business profile), opens straight away.
+  const opensDirectly = result.qr.type === "link" || (result.qr.type === "location" && "mapsUrl" in result.qr.details);
+  if (opensDirectly && isWebUrl(result.qr.content)) {
     redirect(result.qr.content);
   }
   return <QrContent qr={result.qr} code={code} />;
