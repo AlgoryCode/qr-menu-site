@@ -11,6 +11,7 @@ import { useCustomerAccountUi } from "@/themes/shared/CustomerAccountMenu";
 import { useMenuLocale } from "@/themes/shared/menu-locale";
 import { useOrderingOptional } from "@/themes/shared/ordering-context";
 import { TableBadge } from "@/themes/shared/TableBadge";
+import { usePublicMenuTheme } from "@/themes/shared/public-menu-theme";
 import { MaisonNoirChefNavButton } from "@/themes/free/maison-noir/ChefNavButton";
 
 type ModernBistroNavbarProps = {
@@ -24,6 +25,7 @@ export function ModernBistroNavbar({ menu }: ModernBistroNavbarProps) {
   const ordering = useOrderingOptional();
   const account = useCustomerAccountUi();
   const { t } = useMenuLocale();
+  const theme = usePublicMenuTheme();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -72,9 +74,28 @@ export function ModernBistroNavbar({ menu }: ModernBistroNavbarProps) {
 
             <div className="relative z-10 flex shrink-0 items-center justify-end gap-0.5">
               <TableBadge variant="inline" className="mr-0.5 text-[var(--mb-muted)]" />
-              <MenuLanguagePicker variant="minimal" />
+              <span data-mb-lang="" className="contents">
+                <MenuLanguagePicker variant="minimal" />
+              </span>
+              {theme.navCart && ordering ? (
+                <button
+                  type="button"
+                  data-mb-nav-cart=""
+                  onClick={() => ordering.setCartOpen(true)}
+                  className="relative flex h-9 w-9 items-center justify-center rounded-full text-[var(--mb-fg)] transition-colors hover:bg-[var(--mb-muted-surface)]"
+                  aria-label={t.cart}
+                >
+                  <ShoppingBag className="h-4 w-4" strokeWidth={1.9} />
+                  {ordering.cartCount > 0 ? (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full bg-[var(--mb-primary)] px-1 text-[10px] font-bold leading-none text-[var(--mb-primary-fg)]">
+                      {ordering.cartCount > 99 ? "99+" : ordering.cartCount}
+                    </span>
+                  ) : null}
+                </button>
+              ) : null}
               <button
                 type="button"
+                data-mb-nav-menu=""
                 onClick={() => setOpen((value) => !value)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--mb-fg)] transition-colors hover:bg-[var(--mb-muted-surface)]"
                 aria-label={open ? t.closeMenu : t.openMenu}

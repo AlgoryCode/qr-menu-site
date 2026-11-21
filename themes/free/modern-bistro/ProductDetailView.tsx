@@ -35,11 +35,12 @@ export function ModernBistroProductDetailView({
   const showTransparency = hasNutrition || hasAllergens;
 
   return (
-    <div className="min-h-[60vh] pb-8">
+    <div data-mb-view="product" className="min-h-[60vh] pb-8">
       <div className="mx-auto max-w-xl space-y-4 px-4 pt-3 sm:px-6">
         <button
           type="button"
           onClick={onBack}
+          data-mb-back=""
           className="inline-flex items-center gap-1 text-sm text-[var(--mb-muted)] transition-colors hover:text-[var(--mb-fg)]"
         >
           <ChevronLeft className="h-4 w-4" />

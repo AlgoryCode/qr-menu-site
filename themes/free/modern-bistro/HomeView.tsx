@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 
 import type { MenuProductApiItem, MenuProfileApiItem } from "@/lib/api";
 import type { TaxonomyNavNode } from "@/components/menu-templates/types";
+import { MenuCategoryName } from "@/themes/shared/MenuCategoryName";
 import { MenuCategoryScrollSentinel } from "@/themes/shared/MenuCategoryScrollSentinel";
 import { MenuCampaignRail } from "@/themes/shared/MenuCampaignRail";
 import { MenuProductScrollSentinel } from "@/themes/shared/MenuProductScrollSentinel";
@@ -50,8 +51,25 @@ export function ModernBistroHomeView({
     return modernBistroHomeProducts(products, categories, activeTab);
   }, [activeTab, categories, popular, products]);
   const hasPopular = popular.length > 0;
+  const showSections =
+    Boolean(theme.homeSections) &&
+    activeTab.type === MODERN_BISTRO_POPULAR_TAB &&
+    !searchQuery.trim();
   const showPopularEmpty =
-    activeTab.type === MODERN_BISTRO_POPULAR_TAB && !hasPopular;
+    activeTab.type === MODERN_BISTRO_POPULAR_TAB && !hasPopular && !showSections;
+  const sections = useMemo(() => {
+    if (!showSections) return [];
+    return categories
+      .filter((category) => category.kind === "main")
+      .map((category) => ({
+        category,
+        products: modernBistroHomeProducts(products, categories, {
+          type: "category",
+          categoryId: category.categoryId,
+        }),
+      }))
+      .filter((section) => section.products.length > 0);
+  }, [categories, products, showSections]);
 
   const search = (
     <div className="mx-auto max-w-xl px-4 pt-3 sm:px-6">
@@ -79,7 +97,7 @@ export function ModernBistroHomeView({
   );
 
   return (
-    <div>
+    <div data-mb-view="home">
       {campaignsFirst ? (
         <>
           {campaigns}
@@ -92,7 +110,7 @@ export function ModernBistroHomeView({
         </>
       )}
 
-      <div className="mx-auto max-w-xl px-4 pt-3 sm:px-6">
+      <div data-mb-rail-wrap="" className="mx-auto max-w-xl px-4 pt-3 sm:px-6">
         <ModernBistroCategoryRail
           publicId={menu.publicId ?? ""}
           categories={categories}
@@ -105,12 +123,46 @@ export function ModernBistroHomeView({
 
       <main className="mx-auto max-w-xl px-4 py-5 sm:px-6">
         {showPopularEmpty ? (
-          <div className="mb-5 rounded-2xl border border-dashed border-[var(--mb-border)] bg-[var(--mb-surface)] px-4 py-5 text-center text-sm text-[var(--mb-muted)]">
+          <div data-mb-empty="" className="mb-5 rounded-2xl border border-dashed border-[var(--mb-border)] bg-[var(--mb-surface)] px-4 py-5 text-center text-sm text-[var(--mb-muted)]">
             {t.noPopularProducts}
           </div>
         ) : null}
 
-        {visibleProducts.length > 0 ? (
+        {showSections ? (
+          <div className="space-y-8">
+            {hasPopular ? (
+              <section data-mb-section="">
+                <div data-mb-section-head="" className="mb-3 flex items-baseline justify-between gap-3">
+                  <h2 className="text-lg font-bold text-[var(--mb-fg)]">{t.popular}</h2>
+                  <span className="text-xs text-[var(--mb-muted)]">
+                    {popular.length} {t.productCount}
+                  </span>
+                </div>
+                <ModernBistroHomeProductList products={popular} onOpenProduct={onOpenProduct} />
+              </section>
+            ) : null}
+            {sections.map(({ category, products: sectionProducts }) => (
+              <section key={category.categoryId} data-mb-section="">
+                <div data-mb-section-head="" className="mb-3 flex items-baseline justify-between gap-3">
+                  <h2 className="min-w-0 truncate text-lg font-bold text-[var(--mb-fg)]">
+                    <MenuCategoryName name={category.name} />
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectTab({ type: "category", categoryId: category.categoryId });
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="shrink-0 text-xs font-semibold text-[var(--mb-primary)]"
+                  >
+                    {sectionProducts.length} {t.productCount}
+                  </button>
+                </div>
+                <ModernBistroHomeProductList products={sectionProducts} onOpenProduct={onOpenProduct} />
+              </section>
+            ))}
+          </div>
+        ) : visibleProducts.length > 0 ? (
           <ModernBistroHomeProductList products={visibleProducts} onOpenProduct={onOpenProduct} />
         ) : activeTab.type === "category" ? (
           <p className="py-16 text-center text-sm text-[var(--mb-muted)]">

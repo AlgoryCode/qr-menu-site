@@ -1,6 +1,6 @@
 "use client";
 
-import { Star } from "lucide-react";
+import { LayoutGrid, Star } from "lucide-react";
 import { useMemo } from "react";
 
 import { usePublicMenuCategoryStats } from "@/hooks/public-menu/use-public-menu-category-stats";
@@ -28,6 +28,8 @@ export type ModernBistroCategoryRailItem = {
   mark: string;
   tab: ModernBistroHomeTab;
   showStar?: boolean;
+  /** Popüler ürün yokken "Tümü" sekmesi (homeSections temaları). */
+  allTab?: boolean;
 };
 
 type ModernBistroCategoryRailProps = {
@@ -72,11 +74,13 @@ export function ModernBistroCategoryRail({
   );
 
   const stats = usePublicMenuCategoryStats(publicId, mainCategories, products);
-  const popularPreview = usePopularProducts()[0];
+  const popularProducts = usePopularProducts();
+  const popularPreview = popularProducts[0];
+  const showAllTab = Boolean(theme.homeSections) && popularProducts.length === 0;
 
   const items = useMemo(() => {
     const normalized = searchQuery.trim().toLocaleLowerCase("tr");
-    const popularLabel = t.popular;
+    const popularLabel = showAllTab ? t.all : t.popular;
     const popularMatches =
       !normalized || popularLabel.toLocaleLowerCase("tr").includes(normalized);
 
@@ -117,11 +121,12 @@ export function ModernBistroCategoryRail({
         iconKey: popularPreview?.mainCategorySlug || popularLabel,
         mark: "★",
         tab: { type: MODERN_BISTRO_POPULAR_TAB },
-        showStar: true,
+        showStar: !showAllTab,
+        allTab: showAllTab,
       },
       ...categoryItems,
     ];
-  }, [categories, popularPreview, products, searchQuery, stats, t.popular]);
+  }, [categories, popularPreview, products, searchQuery, showAllTab, stats, t.all, t.popular]);
 
   if (items.length === 0) {
     return (
@@ -158,7 +163,11 @@ export function ModernBistroCategoryRail({
             )}
           >
             <span className="relative aspect-square w-full overflow-hidden rounded-lg bg-[var(--mb-muted-surface)]">
-              {useIcon ? (
+              {item.allTab ? (
+                <span className="flex h-full w-full items-center justify-center text-[var(--mb-primary)]">
+                  <LayoutGrid className="h-7 w-7" strokeWidth={1.75} />
+                </span>
+              ) : useIcon ? (
                 <CategoryRailIcon iconKey={item.iconKey} />
               ) : item.imageUrl ? (
                 <img
@@ -179,7 +188,7 @@ export function ModernBistroCategoryRail({
               ) : null}
             </span>
             <span data-mb-rail-label="" className="mt-1 line-clamp-2 w-full px-0.5 text-[15px] font-bold leading-snug text-[var(--mb-fg)]">
-              {item.showStar ? t.popular : <MenuCategoryName name={item.label} />}
+              {item.allTab ? t.all : item.showStar ? t.popular : <MenuCategoryName name={item.label} />}
             </span>
           </button>
         );
