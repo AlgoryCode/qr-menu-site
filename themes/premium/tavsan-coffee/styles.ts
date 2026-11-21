@@ -3,6 +3,8 @@ import { ALGORY_MENU_SANS } from "@/themes/shared/algory-fonts";
 
 import { MODERN_BISTRO_CATEGORY_MARKS, MODERN_BISTRO_STYLES } from "@/themes/free/modern-bistro/styles";
 
+import { tavsanCoffeePanelStyles } from "./panel-styles";
+
 export const TAVSAN_COFFEE_BACKGROUND = themePublicAssetUrl("premium", "tavsan-coffee", "tavsan-bg.webp");
 export const TAVSAN_COFFEE_MASCOT = themePublicAssetUrl("premium", "tavsan-coffee", "tavsan-mascot.svg");
 
@@ -492,6 +494,45 @@ export const TAVSAN_COFFEE_STYLES = `
     background: var(--tc-tint);
     color: var(--tc-orange-strong);
   }
+
+  /* ---------- Ürün kartı detayları ---------- */
+  .tavsan-coffee-menu [data-mb-product-card] {
+    background: #ffffff;
+    box-shadow: 0 0 0 1px var(--mb-border), 0 12px 28px -20px rgba(120, 60, 20, 0.45);
+    border-color: transparent;
+  }
+
+  .tavsan-coffee-menu [data-mb-product-card] > button:first-child {
+    margin: 0.5rem 0 0.5rem 0.5rem;
+    border-radius: 0.95rem;
+    overflow: hidden;
+    background: var(--tc-tint);
+  }
+
+  .tavsan-coffee-menu [data-mb-product-card] > div > div:last-child > button {
+    background: var(--tc-orange);
+    box-shadow: 0 8px 18px -8px rgba(242, 113, 28, 0.8);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+
+  .tavsan-coffee-menu [data-mb-product-card] > div > div:last-child > button:hover:not(:disabled) {
+    background: var(--tc-orange-strong);
+    transform: scale(1.07);
+    opacity: 1;
+  }
+
+  .tavsan-coffee-menu [data-mb-product-card] p[class*="uppercase"] {
+    display: inline-flex;
+    width: fit-content;
+    margin-bottom: 0.35rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    background: var(--tc-tint);
+    color: var(--tc-orange-strong);
+    letter-spacing: 0.08em;
+  }
+
+  ${tavsanCoffeePanelStyles(TAVSAN_COFFEE_MASCOT, TAVSAN_COFFEE_BACKGROUND)}
 `;
 
 export const TAVSAN_COFFEE_CATEGORY_MARKS = MODERN_BISTRO_CATEGORY_MARKS;

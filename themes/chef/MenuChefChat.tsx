@@ -19,6 +19,7 @@ import {
   type ChefAgentRecommendationMode,
 } from "@/lib/chef/chef-agent-message";
 import { useCartSheetHostOptional, useMenuLocaleOptional, useOrderingOptional } from "@/themes/shared";
+import { usePublicMenuTheme } from "@/themes/shared/public-menu-theme";
 import { buildChefConversationTranscript } from "@/lib/chef/build-chef-conversation-transcript";
 import {
   buildChefPersonalizationContext,
@@ -441,6 +442,8 @@ export function MenuChefChat({
   themeVariant,
 }: MenuChefChatProps) {
   const ordering = useOrderingOptional();
+  const menuTheme = usePublicMenuTheme();
+  const isTavsanCoffee = menuTheme.id === "tavsan-coffee";
   const isPetekWaffle = themeVariant === "petek-waffle";
   const petekRevealOrigin = origin
     ? `${origin.x}px ${origin.y}px`
@@ -886,6 +889,7 @@ export function MenuChefChat({
           className={cn(
             "pointer-events-auto fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col overflow-hidden overscroll-none bg-[#f3f5f4]",
             themeVariant === "petek-waffle" && "petek-waffle-chef-chat",
+            isTavsanCoffee && "tavsan-coffee-chef-chat",
           )}
         >
           <div className="relative flex h-full min-h-0 flex-col">
