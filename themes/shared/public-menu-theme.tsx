@@ -28,6 +28,11 @@ import { TECH_GOURMET_CATEGORY_MARKS, TECH_GOURMET_STYLES } from "@/themes/free/
 import { LILAS_DOUX_CATEGORY_MARKS, LILAS_DOUX_STYLES } from "@/themes/free/lilas-doux/styles";
 import { KAHVE_SOKAGI_CATEGORY_MARKS, KAHVE_SOKAGI_HERO_IMAGE, KAHVE_SOKAGI_STYLES } from "@/themes/free/kahve-sokagi/styles";
 import { PETEK_WAFFLE_CATEGORY_MARKS, PETEK_WAFFLE_STYLES } from "@/themes/premium/petek-waffle/styles";
+import {
+  TAVSAN_COFFEE_BACKGROUND,
+  TAVSAN_COFFEE_CATEGORY_MARKS,
+  TAVSAN_COFFEE_STYLES,
+} from "@/themes/premium/tavsan-coffee/styles";
 
 export type PublicMenuThemeId =
   | "luxury"
@@ -44,7 +49,8 @@ export type PublicMenuThemeId =
   | "kahve-sokagi"
   | "lilas-doux"
   | "petek-waffle"
-  | "vens-coffee";
+  | "vens-coffee"
+  | "tavsan-coffee";
 
 export type PublicMenuThemeLayout = "classic" | "editorial" | "elixir";
 export type PublicMenuHeroLogoPlacement = "center" | "start";
@@ -311,6 +317,23 @@ const VENS_COFFEE_CHROME: PublicMenuThemeChrome = {
   id: "vens-coffee",
 };
 
+const TAVSAN_COFFEE_CHROME: PublicMenuThemeChrome = {
+  id: "tavsan-coffee",
+  layout: "editorial",
+  rootClassName: "modern-bistro-menu tavsan-coffee-menu",
+  styles: TAVSAN_COFFEE_STYLES,
+  footerKicker: "Tavşan Coffee",
+  defaultSlogan: "Taze kahve, sıcak bir köşe.",
+  heroImage: TAVSAN_COFFEE_BACKGROUND,
+  heroLogoPlacement: "center",
+  productThumb: "photo",
+  reservationBackgroundUrl: TAVSAN_COFFEE_BACKGROUND,
+  contactBackgroundUrl: TAVSAN_COFFEE_BACKGROUND,
+  feedbackBackgroundUrl: TAVSAN_COFFEE_BACKGROUND,
+  loadingBg: "#fffaf5",
+  categoryMarks: TAVSAN_COFFEE_CATEGORY_MARKS,
+};
+
 const CHROME_BY_ID: Record<PublicMenuThemeId, PublicMenuThemeChrome> = {
   luxury: LUXURY_CHROME,
   "petite-patisserie": PETITE_CHROME,
@@ -327,6 +350,7 @@ const CHROME_BY_ID: Record<PublicMenuThemeId, PublicMenuThemeChrome> = {
   "lilas-doux": LILAS_DOUX_CHROME,
   "petek-waffle": PETEK_WAFFLE_CHROME,
   "vens-coffee": VENS_COFFEE_CHROME,
+  "tavsan-coffee": TAVSAN_COFFEE_CHROME,
 };
 
 export function getPublicMenuThemeChrome(themeId: string): PublicMenuThemeChrome {

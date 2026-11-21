@@ -140,6 +140,15 @@ export const MENU_THEME_CATALOG = [
     sortOrder: 20,
     active: true,
   },
+  {
+    id: 103,
+    code: "tavsan-coffee",
+    name: "Tavşan Coffee",
+    description: null,
+    tier: "premium",
+    sortOrder: 30,
+    active: true,
+  },
 ] as const satisfies readonly MenuThemeRecord[];
 
 export type MenuThemeCode = (typeof MENU_THEME_CATALOG)[number]["code"];

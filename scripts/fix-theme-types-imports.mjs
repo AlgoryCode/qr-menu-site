@@ -29,7 +29,7 @@ function walk(dir) {
         }
         const tier = dir.includes(`${path.sep}premium${path.sep}`) ? "premium" : "free";
         // If importing from a theme in the other tier, prefer catalog — keep free for known free themes
-        const premiumCodes = new Set(["petek-waffle", "vens-coffee"]);
+        const premiumCodes = new Set(["petek-waffle", "vens-coffee", "tavsan-coffee"]);
         const resolvedTier = premiumCodes.has(themeCode) ? "premium" : tier === "premium" ? "free" : "free";
         return `from "@/themes/${resolvedTier}/${themeCode}/${rest}"`;
       },

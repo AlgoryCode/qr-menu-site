@@ -20,6 +20,7 @@ const tierByCode = {
   "lilas-doux": "free",
   "petek-waffle": "premium",
   "vens-coffee": "premium",
+  "tavsan-coffee": "premium",
 };
 
 function walk(dir) {

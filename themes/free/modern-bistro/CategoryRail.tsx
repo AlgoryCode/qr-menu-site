@@ -148,6 +148,8 @@ export function ModernBistroCategoryRail({
             key={item.key}
             type="button"
             onClick={() => onSelectTab(item.tab)}
+            data-mb-rail-card=""
+            data-active={active ? "true" : "false"}
             className={cn(
               "flex w-[7.75rem] shrink-0 flex-col rounded-2xl bg-[var(--mb-surface)] p-1 text-center shadow-[var(--mb-card-shadow)] transition",
               active
@@ -176,7 +178,7 @@ export function ModernBistroCategoryRail({
                 </span>
               ) : null}
             </span>
-            <span className="mt-1 line-clamp-2 w-full px-0.5 text-[15px] font-bold leading-snug text-[var(--mb-fg)]">
+            <span data-mb-rail-label="" className="mt-1 line-clamp-2 w-full px-0.5 text-[15px] font-bold leading-snug text-[var(--mb-fg)]">
               {item.showStar ? t.popular : <MenuCategoryName name={item.label} />}
             </span>
           </button>

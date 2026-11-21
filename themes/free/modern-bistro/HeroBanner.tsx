@@ -89,7 +89,11 @@ export function ModernBistroHeroBanner({
   return (
     <section className="relative w-full">
       <div className="relative aspect-[16/9] w-full sm:aspect-[2/1]">
-        <div className="absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0 overflow-hidden"
+          data-mb-hero-media=""
+          data-theme-default={coverUrl?.trim() ? "false" : "true"}
+        >
           {heroImage ? (
             <img src={heroImage} alt="" className="h-full w-full object-cover" />
           ) : (
@@ -107,6 +111,7 @@ export function ModernBistroHeroBanner({
                 href={mapsHref(trimmedAddress)}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-mb-hero-action=""
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition hover:bg-black/50"
                 aria-label={trimmedAddress}
               >
@@ -116,6 +121,7 @@ export function ModernBistroHeroBanner({
             {trimmedPhone ? (
               <a
                 href={`tel:${trimmedPhone}`}
+                data-mb-hero-action=""
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition hover:bg-black/50"
                 aria-label={trimmedPhone}
               >
@@ -127,6 +133,7 @@ export function ModernBistroHeroBanner({
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-mb-hero-action=""
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition hover:bg-black/50"
                 aria-label={t.whatsapp}
               >
@@ -148,7 +155,10 @@ export function ModernBistroHeroBanner({
       </div>
 
       {logoLeft ? null : (
-        <div className="border-b border-[var(--mb-border)] bg-[var(--mb-surface)] px-4 pb-4 pt-12 text-center sm:px-6">
+        <div
+          data-mb-hero-title=""
+          className="border-b border-[var(--mb-border)] bg-[var(--mb-surface)] px-4 pb-4 pt-12 text-center sm:px-6"
+        >
           {onBrandClick ? (
             <button
               type="button"
