@@ -26,7 +26,10 @@ export const THEME_STATIC_ASSETS: Partial<
     files: ["brand-avatar.png", "hero-banner.png", "hero.svg"],
     keys: { hero: "hero-banner.png", avatar: "brand-avatar.png" },
   },
-  "tavsan-coffee": { files: ["tavsan-bg.webp"], keys: { hero: "tavsan-bg.webp" } },
+  "tavsan-coffee": {
+    files: ["tavsan-bg.webp", "tavsan-mascot.svg"],
+    keys: { hero: "tavsan-bg.webp", mascot: "tavsan-mascot.svg" },
+  },
   "clever-dish-scribe": { files: ["hero.svg"], keys: { hero: "hero.svg" } },
   "maison-noir": { files: ["hero.jpg"], keys: { hero: "hero.jpg" } },
   "kahve-sokagi": {

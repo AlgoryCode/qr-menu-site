@@ -62,7 +62,7 @@ export function ModernBistroCategoryView({
   const hasSubcategories = (category.children ?? []).length > 0;
 
   return (
-    <main className="mx-auto min-h-[60vh] max-w-xl pb-8">
+    <main data-mb-view="category" className="mx-auto min-h-[60vh] max-w-xl pb-8">
       <div className="sticky top-12 z-30 border-b border-[var(--mb-border)] bg-[var(--mb-surface)]">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">

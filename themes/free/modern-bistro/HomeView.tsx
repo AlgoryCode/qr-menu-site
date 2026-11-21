@@ -79,7 +79,7 @@ export function ModernBistroHomeView({
   );
 
   return (
-    <div>
+    <div data-mb-view="home">
       {campaignsFirst ? (
         <>
           {campaigns}
@@ -105,7 +105,7 @@ export function ModernBistroHomeView({
 
       <main className="mx-auto max-w-xl px-4 py-5 sm:px-6">
         {showPopularEmpty ? (
-          <div className="mb-5 rounded-2xl border border-dashed border-[var(--mb-border)] bg-[var(--mb-surface)] px-4 py-5 text-center text-sm text-[var(--mb-muted)]">
+          <div data-mb-empty="" className="mb-5 rounded-2xl border border-dashed border-[var(--mb-border)] bg-[var(--mb-surface)] px-4 py-5 text-center text-sm text-[var(--mb-muted)]">
             {t.noPopularProducts}
           </div>
         ) : null}
