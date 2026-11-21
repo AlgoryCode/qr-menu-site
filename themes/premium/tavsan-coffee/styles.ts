@@ -110,10 +110,8 @@ export const TAVSAN_COFFEE_STYLES = `
   }
 
   .tavsan-coffee-menu [data-mb-hero-media][data-theme-default="true"] img {
-    object-fit: contain;
-    padding: 0.5rem 0 3.25rem;
-    -webkit-mask-image: radial-gradient(closest-side at 50% 46%, #000 78%, transparent 100%);
-    mask-image: radial-gradient(closest-side at 50% 46%, #000 78%, transparent 100%);
+    object-fit: cover;
+    object-position: center 28%;
   }
 
   .tavsan-coffee-menu [data-mb-hero-action] {
