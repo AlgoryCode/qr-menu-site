@@ -532,6 +532,169 @@ export const TAVSAN_COFFEE_STYLES = `
     letter-spacing: 0.08em;
   }
 
+  /* ---------- Düzen ---------- */
+
+  /* Kategori şeridi: kaydırınca navbar'ın altında sabit, kompakt. */
+  .tavsan-coffee-menu [data-mb-rail-wrap] {
+    position: sticky;
+    top: 48px;
+    z-index: 20;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    background: linear-gradient(180deg, rgba(255, 250, 245, 0.94) 0%, rgba(255, 250, 245, 0.86) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(246, 228, 212, 0.9);
+  }
+
+  .tavsan-coffee-menu [data-mb-rail-wrap] [data-mb-rail-card] {
+    width: 5.25rem;
+    align-items: center;
+    padding: 0.4rem 0.25rem 0.35rem;
+    border-radius: 1.1rem;
+  }
+
+  .tavsan-coffee-menu [data-mb-rail-wrap] [data-mb-rail-card] > span:first-child {
+    width: 3.25rem;
+    height: 3.25rem;
+    flex: none;
+    border-radius: 9999px;
+    background: var(--tc-tint);
+  }
+
+  .tavsan-coffee-menu [data-mb-rail-wrap] [data-mb-rail-card] > span:first-child > span[class*="right-1.5"] {
+    top: 0;
+    right: 0;
+  }
+
+  .tavsan-coffee-menu [data-mb-rail-wrap] [data-mb-rail-label] {
+    margin-top: 0.3rem;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    -webkit-line-clamp: 1;
+  }
+
+  /* Bölüm başlıkları: turuncu çizgili etiket. */
+  .tavsan-coffee-menu [data-mb-section] {
+    scroll-margin-top: 150px;
+  }
+
+  .tavsan-coffee-menu [data-mb-section-head] {
+    position: relative;
+    padding-left: 0.75rem;
+  }
+
+  .tavsan-coffee-menu [data-mb-section-head]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.3em;
+    bottom: 0.3em;
+    width: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--tc-orange) 0%, #ffb27a 100%);
+  }
+
+  .tavsan-coffee-menu [data-mb-section-head] h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .tavsan-coffee-menu [data-mb-section-head] button {
+    padding: 0.25rem 0.6rem;
+    border-radius: 9999px;
+    background: var(--tc-tint);
+    color: var(--tc-orange-strong);
+    box-shadow: 0 0 0 1px var(--tc-ring);
+    transition: box-shadow 0.18s ease;
+  }
+
+  .tavsan-coffee-menu [data-mb-section-head] button:hover {
+    box-shadow: 0 0 0 2px var(--tc-ring-strong);
+  }
+
+  /* Navbar: sepet ve dil çipleri aynı dilde. */
+  .tavsan-coffee-menu [data-mb-nav-cart],
+  .tavsan-coffee-menu [data-mb-nav-menu] {
+    background: var(--tc-tint);
+    color: var(--tc-orange-strong);
+    box-shadow: 0 0 0 1px var(--tc-ring);
+    transition: box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+
+  .tavsan-coffee-menu [data-mb-nav-cart]:hover,
+  .tavsan-coffee-menu [data-mb-nav-menu]:hover {
+    background: var(--tc-tint-strong);
+    box-shadow: 0 0 0 2px var(--tc-ring-strong);
+  }
+
+  .tavsan-coffee-menu [data-mb-nav-cart] > span {
+    box-shadow: 0 0 0 2px #ffffff;
+    background: var(--tc-orange);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tavsan-coffee-menu [data-mb-nav-cart] > span {
+      animation: tc-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+  }
+
+  .tavsan-coffee-menu [data-mb-lang] button {
+    border-radius: 9999px;
+    color: var(--tc-orange-strong);
+  }
+
+  /* Hero adres satırı. */
+  .tavsan-coffee-menu [data-mb-hero-meta] {
+    background: var(--tc-tint);
+    color: var(--tc-orange-strong);
+    box-shadow: 0 0 0 1px var(--tc-ring);
+    font-weight: 600;
+    transition: box-shadow 0.18s ease;
+  }
+
+  .tavsan-coffee-menu [data-mb-hero-meta]:hover {
+    box-shadow: 0 0 0 2px var(--tc-ring-strong);
+  }
+
+  /* Geri butonu: hap. */
+  .tavsan-coffee-menu [data-mb-view="product"] [data-mb-back] {
+    padding: 0.4rem 0.85rem 0.4rem 0.6rem;
+    border-radius: 9999px;
+    background: var(--tc-tint);
+    color: var(--tc-orange-strong);
+    font-weight: 600;
+    box-shadow: 0 0 0 1px var(--tc-ring);
+  }
+
+  .tavsan-coffee-menu [data-mb-view="category"] [data-mb-back] {
+    background: var(--tc-tint);
+    color: var(--tc-orange-strong);
+    box-shadow: 0 0 0 1px var(--tc-ring);
+  }
+
+  .tavsan-coffee-menu [data-mb-back]:hover {
+    box-shadow: 0 0 0 2px var(--tc-ring-strong);
+  }
+
+  /* Masaüstü: daha geniş sütun, iki sütunlu ürün listesi. */
+  @media (min-width: 1024px) {
+    .tavsan-coffee-menu .max-w-xl {
+      max-width: 52rem;
+    }
+
+    .tavsan-coffee-menu [data-mb-view="home"] .grid.grid-cols-1,
+    .tavsan-coffee-menu [data-mb-view="category"] .grid.grid-cols-1 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tavsan-coffee-menu [data-mb-view="product"] > .max-w-xl {
+      max-width: 40rem;
+    }
+  }
+
   ${tavsanCoffeePanelStyles(TAVSAN_COFFEE_MASCOT, TAVSAN_COFFEE_BACKGROUND)}
 `;
 

@@ -71,6 +71,12 @@ export type PublicMenuThemeChrome = {
   feedbackBackgroundUrl: string;
   loadingBg: string;
   categoryMarks: readonly string[];
+  /** Modern Bistro: popüler yoksa ana sayfada tüm kategorileri bölüm bölüm göster. */
+  homeSections?: boolean;
+  /** Modern Bistro: navbar'da sepet butonu. */
+  navCart?: boolean;
+  /** Modern Bistro: hero başlığının altında adres satırı. */
+  heroMeta?: boolean;
 };
 
 const LUXURY_CHROME: PublicMenuThemeChrome = {
@@ -332,6 +338,9 @@ const TAVSAN_COFFEE_CHROME: PublicMenuThemeChrome = {
   feedbackBackgroundUrl: TAVSAN_COFFEE_BACKGROUND,
   loadingBg: "#fffaf5",
   categoryMarks: TAVSAN_COFFEE_CATEGORY_MARKS,
+  homeSections: true,
+  navCart: true,
+  heroMeta: true,
 };
 
 const CHROME_BY_ID: Record<PublicMenuThemeId, PublicMenuThemeChrome> = {

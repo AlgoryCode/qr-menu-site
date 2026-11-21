@@ -40,6 +40,7 @@ export function ModernBistroProductDetailView({
         <button
           type="button"
           onClick={onBack}
+          data-mb-back=""
           className="inline-flex items-center gap-1 text-sm text-[var(--mb-muted)] transition-colors hover:text-[var(--mb-fg)]"
         >
           <ChevronLeft className="h-4 w-4" />

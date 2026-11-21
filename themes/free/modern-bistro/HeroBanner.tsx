@@ -182,6 +182,18 @@ export function ModernBistroHeroBanner({
               </p>
             </>
           )}
+          {theme.heroMeta && trimmedAddress ? (
+            <a
+              href={mapsHref(trimmedAddress)}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-mb-hero-meta=""
+              className="mx-auto mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-[var(--mb-muted)]"
+            >
+              <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
+              <span className="truncate">{trimmedAddress}</span>
+            </a>
+          ) : null}
         </div>
       )}
     </section>
