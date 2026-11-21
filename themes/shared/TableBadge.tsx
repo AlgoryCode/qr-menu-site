@@ -13,7 +13,7 @@ type TableBadgeProps = {
   className?: string;
 };
 
-const INLINE_NAV_THEMES = new Set(["maison-noir", "modern-bistro", "kahve-sokagi", "petek-waffle", "vens-coffee"]);
+const INLINE_NAV_THEMES = new Set(["maison-noir", "modern-bistro", "kahve-sokagi", "petek-waffle", "vens-coffee", "tavsan-coffee"]);
 
 export function TableBadge({ variant = "fixed", className }: TableBadgeProps) {
   const ordering = useOrderingOptional();

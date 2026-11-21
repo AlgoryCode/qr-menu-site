@@ -12,6 +12,7 @@ import { PetitePatisserieMenuTemplate } from "./free/petite-patisserie";
 import { RubricMenuTemplate } from "./free/rubric";
 import { TechGourmetMenuTemplate } from "./free/tech-gourmet";
 import { PetekWaffleMenuTemplate } from "./premium/petek-waffle";
+import { TavsanCoffeeMenuTemplate } from "./premium/tavsan-coffee";
 import { VensCoffeeMenuTemplate } from "./premium/vens-coffee";
 import type { MenuThemePackage } from "./types";
 import { MENU_THEME_CATALOG, type MenuThemeCode } from "./catalog";
@@ -32,6 +33,7 @@ const PREVIEW_BY_CODE: Record<MenuThemeCode, string> = {
   "lilas-doux": "bg-[#fbf7fb] text-[#e0117a]",
   "petek-waffle": "bg-[#fff3f5] text-[#d93f6b]",
   "vens-coffee": "bg-[#fff3f5] text-[#d93f6b]",
+  "tavsan-coffee": "bg-[#fff3e8] text-[#e0600d]",
 };
 
 const COMPONENT_BY_CODE: Record<MenuThemeCode, MenuThemePackage["Component"]> = {
@@ -50,6 +52,7 @@ const COMPONENT_BY_CODE: Record<MenuThemeCode, MenuThemePackage["Component"]> = 
   "lilas-doux": LilasDouxMenuTemplate,
   "petek-waffle": PetekWaffleMenuTemplate,
   "vens-coffee": VensCoffeeMenuTemplate,
+  "tavsan-coffee": TavsanCoffeeMenuTemplate,
 };
 
 export const MENU_THEME_PACKAGES: MenuThemePackage[] = MENU_THEME_CATALOG.map((record) => ({

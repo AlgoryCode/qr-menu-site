@@ -79,6 +79,8 @@ function SubcategoryChip({
     <button
       type="button"
       onClick={onClick}
+      data-mb-chip=""
+      data-active={active ? "true" : "false"}
       className={`shrink-0 snap-start rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
         active
           ? "bg-[var(--mb-primary)] text-[var(--mb-primary-fg)] shadow-sm"

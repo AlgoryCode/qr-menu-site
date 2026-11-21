@@ -142,7 +142,8 @@ function MenuShell({
                       resolvedThemeId !== "modern-bistro" &&
                       resolvedThemeId !== "kahve-sokagi" &&
                       resolvedThemeId !== "petek-waffle" &&
-                      resolvedThemeId !== "vens-coffee" ? (
+                      resolvedThemeId !== "vens-coffee" &&
+                      resolvedThemeId !== "tavsan-coffee" ? (
                         <MenuChefFab
                           publicId={publicId}
                           chefName={menu.chefName}

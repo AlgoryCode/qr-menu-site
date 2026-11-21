@@ -11,6 +11,7 @@ import {
   tarikWaffleMenu,
   VENS_COFFEE_THEME_ID,
 } from "@/lib/petek-waffle-preview";
+import { isTavsanCoffeeMenu, TAVSAN_COFFEE_THEME_ID } from "@/lib/tavsan-coffee";
 import { enrichKahveSokagiMenuProfile } from "@/themes/free/kahve-sokagi/google-reviews-default";
 import type { PublicMenuLandingPanel } from "@/lib/public-menu-paths";
 import { notFound } from "next/navigation";
@@ -23,6 +24,9 @@ function applyThemeMenuDefaults(menu: MenuProfileApiItem, themeId: string) {
 }
 
 function resolvePublicMenuPresentation(menu: MenuProfileApiItem, themeId: string) {
+  if (isTavsanCoffeeMenu(menu)) {
+    return { menu, themeId: TAVSAN_COFFEE_THEME_ID };
+  }
   if (isTarikWafflePreview(menu)) {
     return {
       menu: applyThemeMenuDefaults(tarikWaffleMenu(menu), PETEK_WAFFLE_THEME_ID),

@@ -40,7 +40,7 @@ export function ModernBistroProductCard({ product, onOpen }: ModernBistroProduct
   };
 
   return (
-    <article className="flex items-stretch overflow-hidden rounded-2xl border border-[var(--mb-border)] bg-[var(--mb-surface)] shadow-[var(--mb-card-shadow)]">
+    <article data-mb-product-card="" className="flex items-stretch overflow-hidden rounded-2xl border border-[var(--mb-border)] bg-[var(--mb-surface)] shadow-[var(--mb-card-shadow)]">
       <button
         type="button"
         onClick={() => onOpen(product)}
