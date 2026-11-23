@@ -15,6 +15,7 @@ import { TableBadge } from "@/themes/shared/TableBadge";
 import { usePublicMenuTheme } from "@/themes/shared/public-menu-theme";
 import { MaisonNoirChefNavButton } from "@/themes/free/maison-noir/ChefNavButton";
 import { resolveMenuLogoUrl } from "@/lib/menu-assets";
+import { TavsanMascot } from "@/themes/premium/tavsan-coffee/Mascot";
 
 type ModernBistroNavbarProps = {
   menu: Pick<
@@ -55,6 +56,7 @@ export function ModernBistroNavbar({ menu }: ModernBistroNavbarProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
+            data-mb-drawer-backdrop=""
             className="fixed inset-0 top-12 z-30 bg-black/15"
             aria-label={t.closeMenu}
             onClick={closeDrawer}
@@ -66,7 +68,22 @@ export function ModernBistroNavbar({ menu }: ModernBistroNavbarProps) {
         <header className="mb-solid-nav border-b">
           <div className="relative flex h-12 items-center justify-between px-4 sm:px-6">
             {theme.floatingChef ? (
-              <NavBrand businessName={menu.businessName} logoUrl={menu.logoUrl} />
+              ordering?.tableName ? (
+                <div data-tc-table="" className="relative z-10" title={`${t.tableLabel}: ${ordering.tableName}`}>
+                  <span data-tc-table-icon="" aria-hidden>
+                    <UtensilsCrossed className="h-4 w-4" strokeWidth={2.2} />
+                  </span>
+                  <span data-tc-table-text="">
+                    <span data-tc-table-label="">
+                      <span data-tc-table-dot="" aria-hidden />
+                      {t.tableLabel}
+                    </span>
+                    <span data-tc-table-no="">{shortTableName(ordering.tableName)}</span>
+                  </span>
+                </div>
+              ) : (
+                <NavBrand businessName={menu.businessName} logoUrl={menu.logoUrl} />
+              )
             ) : (
             <div className="relative z-10 min-w-0 shrink-0">
               <MaisonNoirChefNavButton
@@ -80,17 +97,6 @@ export function ModernBistroNavbar({ menu }: ModernBistroNavbarProps) {
 
             {theme.floatingChef ? (
               <div className="relative z-10 flex shrink-0 items-center justify-end gap-1.5">
-                {ordering?.tableName ? (
-                  <div data-tc-table="" title={`${t.tableLabel}: ${ordering.tableName}`}>
-                    <span data-tc-table-icon="" aria-hidden>
-                      <UtensilsCrossed className="h-3 w-3" strokeWidth={2.2} />
-                    </span>
-                    <span data-tc-table-text="">
-                      <span data-tc-table-label="">{t.tableLabel}</span>
-                      <span data-tc-table-no="">{shortTableName(ordering.tableName)}</span>
-                    </span>
-                  </div>
-                ) : null}
                 <div data-tc-actions="">
                   <span data-mb-lang="" className="contents">
                     <MenuLanguagePicker variant="minimal" />
@@ -179,7 +185,7 @@ export function ModernBistroNavbar({ menu }: ModernBistroNavbarProps) {
               aria-label={t.menuPanel}
             >
               <div className="space-y-1 px-4 py-3 sm:px-6">
-                {ordering ? (
+                {ordering && !theme.navCart ? (
                   <DrawerRow
                     icon={ShoppingBag}
                     label={t.cart}
@@ -281,9 +287,8 @@ function NavBrand({ businessName, logoUrl }: { businessName?: string | null; log
       {src ? (
         <img src={src} alt="" data-tc-brand-logo="" />
       ) : (
-        <span data-tc-brand-logo="">{name.slice(0, 1).toUpperCase()}</span>
+        <TavsanMascot className="h-9 w-9" />
       )}
-      <span data-tc-brand-name="">{name}</span>
     </button>
   );
 }

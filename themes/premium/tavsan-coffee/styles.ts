@@ -637,73 +637,94 @@ export const TAVSAN_COFFEE_STYLES = `
     box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--tc-ring);
   }
 
-  .tavsan-coffee-menu [data-tc-brand-name] {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.95rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: var(--mb-fg);
-  }
-
-  /* Masa: turuncu numara rozetli etiket. */
+  /* Sol: masa bileti. Turuncu ikon karosu + "● MASA / 12". */
   .tavsan-coffee-menu [data-tc-table] {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    height: 2.25rem;
-    padding: 0 0.35rem 0 0.3rem;
-    border-radius: 9999px;
-    background: linear-gradient(135deg, #ffffff 0%, var(--tc-tint) 100%);
-    box-shadow: 0 0 0 1px var(--tc-ring), 0 6px 14px -10px rgba(242, 113, 28, 0.6);
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 52vw;
+    height: 2.5rem;
+    padding: 0.2rem 0.85rem 0.2rem 0.2rem;
+    border-radius: 0.95rem;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px var(--mb-border), 0 8px 18px -14px rgba(120, 60, 20, 0.55);
+  }
+
+  /* Bilet kertikleri. */
+  .tavsan-coffee-menu [data-tc-table]::before,
+  .tavsan-coffee-menu [data-tc-table]::after {
+    content: "";
+    position: absolute;
+    left: 2.55rem;
+    width: 0.5rem;
+    height: 0.25rem;
+    background: rgba(255, 250, 245, 1);
+    box-shadow: inset 0 0 0 1px var(--mb-border);
+  }
+
+  .tavsan-coffee-menu [data-tc-table]::before {
+    top: -1px;
+    border-radius: 0 0 9999px 9999px;
+  }
+
+  .tavsan-coffee-menu [data-tc-table]::after {
+    bottom: -1px;
+    border-radius: 9999px 9999px 0 0;
   }
 
   .tavsan-coffee-menu [data-tc-table-icon] {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 9999px;
-    background: #ffffff;
-    color: var(--tc-orange);
-    box-shadow: 0 0 0 1px var(--tc-ring);
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: none;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, #ff9a4d 0%, var(--tc-orange) 60%, var(--tc-orange-strong) 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 12px -6px rgba(242, 113, 28, 0.85);
   }
 
   .tavsan-coffee-menu [data-tc-table-text] {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    border-left: 1.5px dashed var(--tc-tint-strong);
+    padding-left: 0.55rem;
     line-height: 1;
   }
 
   .tavsan-coffee-menu [data-tc-table-label] {
-    font-size: 0.625rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.5625rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--mb-muted);
   }
 
+  .tavsan-coffee-menu [data-tc-table-dot] {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: #22c55e;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+  }
+
   .tavsan-coffee-menu [data-tc-table-no] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.5rem;
-    max-width: 4.5rem;
-    height: 1.5rem;
-    padding: 0 0.4rem;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    border-radius: 9999px;
-    background: linear-gradient(135deg, #ff9a4d 0%, var(--tc-orange) 60%, var(--tc-orange-strong) 100%);
-    color: #ffffff;
-    font-size: 0.8125rem;
+    font-size: 0.9375rem;
     font-weight: 800;
-    box-shadow: 0 4px 10px -4px rgba(242, 113, 28, 0.8);
+    letter-spacing: -0.01em;
+    color: var(--mb-fg);
   }
 
   /* Sağ: dil, sepet, menü tek kapsülde. */
@@ -819,11 +840,12 @@ export const TAVSAN_COFFEE_STYLES = `
     box-shadow: inset 0 0 0 1.5px var(--tc-ring);
   }
 
-  @media (max-width: 400px) {
-    .tavsan-coffee-menu [data-tc-brand-name],
-    .tavsan-coffee-menu [data-tc-table-label] {
-      display: none;
-    }
+  /* Çekmece perdesi: navbar konumundan bağımsız tüm sayfayı kapatsın. */
+  .tavsan-coffee-menu [data-mb-drawer-backdrop] {
+    top: 0;
+    background: rgba(45, 29, 18, 0.18);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
   }
 
   @media (prefers-reduced-motion: no-preference) {
