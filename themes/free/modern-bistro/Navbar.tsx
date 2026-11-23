@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, ShoppingBag, UserRound, X } from "lucide-react";
+import { Menu, ShoppingBag, UserRound, UtensilsCrossed, X } from "lucide-react";
 
 import type { MenuProfileApiItem } from "@/lib/api";
 import { MenuLanguagePicker } from "@/themes/shared/MenuLanguagePicker";
@@ -13,11 +14,12 @@ import { useOrderingOptional } from "@/themes/shared/ordering-context";
 import { TableBadge } from "@/themes/shared/TableBadge";
 import { usePublicMenuTheme } from "@/themes/shared/public-menu-theme";
 import { MaisonNoirChefNavButton } from "@/themes/free/maison-noir/ChefNavButton";
+import { resolveMenuLogoUrl } from "@/lib/menu-assets";
 
 type ModernBistroNavbarProps = {
   menu: Pick<
     MenuProfileApiItem,
-    "publicId" | "chefName" | "chefDisplayName" | "chefAvatarUrl"
+    "publicId" | "chefName" | "chefDisplayName" | "chefAvatarUrl" | "businessName" | "logoUrl"
   >;
 };
 
@@ -63,6 +65,9 @@ export function ModernBistroNavbar({ menu }: ModernBistroNavbarProps) {
       <div className="sticky top-0 z-40">
         <header className="mb-solid-nav border-b">
           <div className="relative flex h-12 items-center justify-between px-4 sm:px-6">
+            {theme.floatingChef ? (
+              <NavBrand businessName={menu.businessName} logoUrl={menu.logoUrl} />
+            ) : (
             <div className="relative z-10 min-w-0 shrink-0">
               <MaisonNoirChefNavButton
                 publicId={menu.publicId ?? ""}
@@ -71,7 +76,58 @@ export function ModernBistroNavbar({ menu }: ModernBistroNavbarProps) {
                 chefAvatarUrl={menu.chefAvatarUrl}
               />
             </div>
+            )}
 
+            {theme.floatingChef ? (
+              <div className="relative z-10 flex shrink-0 items-center justify-end gap-1.5">
+                {ordering?.tableName ? (
+                  <div data-tc-table="" title={`${t.tableLabel}: ${ordering.tableName}`}>
+                    <span data-tc-table-icon="" aria-hidden>
+                      <UtensilsCrossed className="h-3 w-3" strokeWidth={2.2} />
+                    </span>
+                    <span data-tc-table-text="">
+                      <span data-tc-table-label="">{t.tableLabel}</span>
+                      <span data-tc-table-no="">{shortTableName(ordering.tableName)}</span>
+                    </span>
+                  </div>
+                ) : null}
+                <div data-tc-actions="">
+                  <span data-mb-lang="" className="contents">
+                    <MenuLanguagePicker variant="minimal" />
+                  </span>
+                  {ordering ? (
+                    <button
+                      type="button"
+                      data-mb-nav-cart=""
+                      data-has-items={ordering.cartCount > 0 ? "true" : "false"}
+                      onClick={() => ordering.setCartOpen(true)}
+                      aria-label={t.cart}
+                    >
+                      <ShoppingBag className="h-[1.05rem] w-[1.05rem]" strokeWidth={2} />
+                      {ordering.cartCount > 0 ? (
+                        <span key={ordering.cartCount} data-tc-badge="">
+                          {ordering.cartCount > 99 ? "99+" : ordering.cartCount}
+                        </span>
+                      ) : null}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    data-mb-nav-menu=""
+                    data-open={open ? "true" : "false"}
+                    onClick={() => setOpen((value) => !value)}
+                    aria-label={open ? t.closeMenu : t.openMenu}
+                    aria-expanded={open}
+                  >
+                    {open ? (
+                      <X className="h-[1.05rem] w-[1.05rem]" strokeWidth={2} />
+                    ) : (
+                      <Menu className="h-[1.05rem] w-[1.05rem]" strokeWidth={2} />
+                    )}
+                  </button>
+                </div>
+              </div>
+            ) : (
             <div className="relative z-10 flex shrink-0 items-center justify-end gap-0.5">
               <TableBadge variant="inline" className="mr-0.5 text-[var(--mb-muted)]" />
               <span data-mb-lang="" className="contents">
@@ -108,6 +164,7 @@ export function ModernBistroNavbar({ menu }: ModernBistroNavbarProps) {
                 )}
               </button>
             </div>
+            )}
           </div>
         </header>
 
@@ -208,4 +265,78 @@ function DrawerRow({
       ) : null}
     </button>
   );
+}
+
+function NavBrand({ businessName, logoUrl }: { businessName?: string | null; logoUrl?: string | null }) {
+  const src = resolveMenuLogoUrl(logoUrl);
+  const name = businessName?.trim() ?? "";
+  return (
+    <button
+      type="button"
+      data-tc-brand=""
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      className="relative z-10 flex min-w-0 items-center gap-2"
+      aria-label={name || undefined}
+    >
+      {src ? (
+        <img src={src} alt="" data-tc-brand-logo="" />
+      ) : (
+        <span data-tc-brand-logo="">{name.slice(0, 1).toUpperCase()}</span>
+      )}
+      <span data-tc-brand-name="">{name}</span>
+    </button>
+  );
+}
+
+/** Sağ altta yüzen "Bana Sor". Sütunun backdrop-filter'ı fixed'i bozmasın diye body'ye portal. */
+export function ModernBistroFloatingChef({
+  menu,
+  rootClassName,
+}: {
+  menu: Pick<MenuProfileApiItem, "publicId" | "chefName" | "chefDisplayName" | "chefAvatarUrl">;
+  rootClassName: string;
+}) {
+  const ordering = useOrderingOptional();
+  const [mounted, setMounted] = useState(false);
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setCompact(y > 240 && y > last);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <div className={`${rootClassName} tc-fab-root`}>
+      <div
+        data-tc-fab=""
+        data-compact={compact ? "true" : "false"}
+        data-lifted={ordering && ordering.cartCount > 0 ? "true" : "false"}
+      >
+        <MaisonNoirChefNavButton
+          publicId={menu.publicId ?? ""}
+          chefName={menu.chefName}
+          chefDisplayName={menu.chefDisplayName}
+          chefAvatarUrl={menu.chefAvatarUrl}
+        />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** "Masa 10" / "masa-1" → "10" / "1"; başka adlar olduğu gibi. */
+function shortTableName(name: string) {
+  const trimmed = name.trim();
+  const match = /^masa[\s\-_:#.]*(.+)$/i.exec(trimmed);
+  return match?.[1]?.trim() || trimmed;
 }
