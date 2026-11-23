@@ -1,6 +1,7 @@
 "use client";
 
 import { api } from "@/lib/api/client";
+import type { SocialLinks } from "@/lib/social-links";
 import { ApiError } from "@/lib/api/errors";
 import { MENU_APP_ORIGIN } from "@/lib/config";
 import { isDateUsablePurchase, pickActivePurchase } from "@/lib/product-access";
@@ -544,6 +545,8 @@ export interface MenuProfileApiItem {
   email?: string;
   address?: string;
   googleReviewsUrl?: string | null;
+  /** Social accounts to show on the menu; unset or hidden ones are null. */
+  socialLinks?: SocialLinks | null;
   publicUrl: string;
   active: boolean;
   ratingAvg?: number | string | null;

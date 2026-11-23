@@ -18,6 +18,8 @@ type ModernBistroShellProps = {
     | "phone"
     | "email"
     | "address"
+    | "googleReviewsUrl"
+    | "socialLinks"
     | "qrId"
     | "publicId"
     | "chefName"
