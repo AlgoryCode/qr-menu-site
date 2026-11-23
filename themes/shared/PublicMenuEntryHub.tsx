@@ -7,6 +7,7 @@ import type { MenuProfileApiItem } from "@/lib/api";
 import { resolveMenuLogoUrl } from "@/lib/menu-assets";
 import { buildPublicMenuCatalogPath } from "@/lib/public-menu-paths";
 import { GoogleReviewsExternalLink } from "@/themes/shared/GoogleReviewsExternalLink";
+import { MenuSocialLinks } from "@/themes/shared/MenuSocialLinks";
 import { resolveKahveSokagiGoogleReviewsUrl } from "@/themes/free/kahve-sokagi/google-reviews-default";
 import {
   KAHVE_SOKAGI_HERO_IMAGE,
@@ -93,6 +94,15 @@ export function PublicMenuEntryHub({ menu, identifier, tableToken }: PublicMenuE
             />
           ) : null}
         </div>
+
+        <MenuSocialLinks
+          links={menu.socialLinks}
+          itemClassName={
+            isKahve
+              ? "border-[var(--ks-secondary)] bg-white text-[var(--ks-secondary)] hover:border-[var(--ks-primary)] hover:text-[var(--ks-primary)]"
+              : undefined
+          }
+        />
       </div>
     </div>
   );
