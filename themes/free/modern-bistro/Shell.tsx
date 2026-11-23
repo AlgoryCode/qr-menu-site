@@ -7,7 +7,7 @@ import { usePublicMenuTheme } from "@/themes/shared/public-menu-theme";
 import { ModernBistroCartBar } from "./CartBar";
 import { ModernBistroFooter } from "./Footer";
 import { ModernBistroHeroBanner } from "./HeroBanner";
-import { ModernBistroNavbar } from "./Navbar";
+import { ModernBistroFloatingChef, ModernBistroNavbar } from "./Navbar";
 
 type ModernBistroShellProps = {
   menu: Pick<
@@ -49,6 +49,9 @@ export function ModernBistroShell({ menu, children, onBrandClick }: ModernBistro
         <ModernBistroFooter menu={menu} />
       </div>
       <ModernBistroCartBar />
+      {theme.floatingChef ? (
+        <ModernBistroFloatingChef menu={menu} rootClassName={theme.rootClassName} />
+      ) : null}
     </div>
   );
 }

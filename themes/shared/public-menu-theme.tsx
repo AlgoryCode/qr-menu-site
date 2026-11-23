@@ -77,6 +77,8 @@ export type PublicMenuThemeChrome = {
   navCart?: boolean;
   /** Modern Bistro: hero başlığının altında adres satırı. */
   heroMeta?: boolean;
+  /** Modern Bistro: "Bana Sor" sağ altta yüzen buton; navbar solunda marka, sağda masa + aksiyon kapsülü. */
+  floatingChef?: boolean;
 };
 
 const LUXURY_CHROME: PublicMenuThemeChrome = {
@@ -341,6 +343,7 @@ const TAVSAN_COFFEE_CHROME: PublicMenuThemeChrome = {
   homeSections: true,
   navCart: true,
   heroMeta: true,
+  floatingChef: true,
 };
 
 const CHROME_BY_ID: Record<PublicMenuThemeId, PublicMenuThemeChrome> = {

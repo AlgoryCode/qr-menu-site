@@ -615,35 +615,359 @@ export const TAVSAN_COFFEE_STYLES = `
     box-shadow: 0 0 0 2px var(--tc-ring-strong);
   }
 
-  /* Navbar: sepet ve dil çipleri aynı dilde. */
-  .tavsan-coffee-menu [data-mb-nav-cart],
-  .tavsan-coffee-menu [data-mb-nav-menu] {
+  /* ---------- Navbar ---------- */
+  .tavsan-coffee-menu .mb-solid-nav {
+    border-bottom-color: rgba(246, 228, 212, 0.9);
+    box-shadow: 0 10px 24px -22px rgba(120, 60, 20, 0.55);
+  }
+
+  /* Sol: marka. */
+  .tavsan-coffee-menu [data-tc-brand-logo] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border-radius: 9999px;
+    object-fit: cover;
     background: var(--tc-tint);
     color: var(--tc-orange-strong);
-    box-shadow: 0 0 0 1px var(--tc-ring);
+    font-weight: 800;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--tc-ring);
+  }
+
+  /* Sol: masa bileti. Turuncu ikon karosu + "● MASA / 12". */
+  .tavsan-coffee-menu [data-tc-table] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 52vw;
+    height: 2.5rem;
+    padding: 0.2rem 0.85rem 0.2rem 0.2rem;
+    border-radius: 0.95rem;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px var(--mb-border), 0 8px 18px -14px rgba(120, 60, 20, 0.55);
+  }
+
+  /* Bilet kertikleri. */
+  .tavsan-coffee-menu [data-tc-table]::before,
+  .tavsan-coffee-menu [data-tc-table]::after {
+    content: "";
+    position: absolute;
+    left: 2.55rem;
+    width: 0.5rem;
+    height: 0.25rem;
+    background: rgba(255, 250, 245, 1);
+    box-shadow: inset 0 0 0 1px var(--mb-border);
+  }
+
+  .tavsan-coffee-menu [data-tc-table]::before {
+    top: -1px;
+    border-radius: 0 0 9999px 9999px;
+  }
+
+  .tavsan-coffee-menu [data-tc-table]::after {
+    bottom: -1px;
+    border-radius: 9999px 9999px 0 0;
+  }
+
+  .tavsan-coffee-menu [data-tc-table-icon] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: none;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, #ff9a4d 0%, var(--tc-orange) 60%, var(--tc-orange-strong) 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 12px -6px rgba(242, 113, 28, 0.85);
+  }
+
+  .tavsan-coffee-menu [data-tc-table-text] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    border-left: 1.5px dashed var(--tc-tint-strong);
+    padding-left: 0.55rem;
+    line-height: 1;
+  }
+
+  .tavsan-coffee-menu [data-tc-table-label] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mb-muted);
+  }
+
+  .tavsan-coffee-menu [data-tc-table-dot] {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: #22c55e;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+  }
+
+  .tavsan-coffee-menu [data-tc-table-no] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--mb-fg);
+  }
+
+  /* Sağ: dil, sepet, menü tek kapsülde. */
+  .tavsan-coffee-menu [data-tc-actions] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    height: 2.25rem;
+    padding: 0.125rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 0 1px var(--mb-border), 0 8px 18px -14px rgba(120, 60, 20, 0.55);
+  }
+
+  .tavsan-coffee-menu [data-tc-actions] > [data-mb-nav-cart],
+  .tavsan-coffee-menu [data-tc-actions] > [data-mb-nav-menu] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    color: var(--mb-fg);
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .tavsan-coffee-menu [data-tc-actions] > [data-mb-nav-cart]:hover,
+  .tavsan-coffee-menu [data-tc-actions] > [data-mb-nav-menu]:hover,
+  .tavsan-coffee-menu [data-tc-actions] > [data-mb-nav-menu][data-open="true"] {
+    background: var(--tc-tint);
+    color: var(--tc-orange-strong);
+    box-shadow: 0 0 0 1.5px var(--tc-ring);
+  }
+
+  .tavsan-coffee-menu [data-tc-actions] > [data-mb-nav-cart][data-has-items="true"] {
+    background: var(--tc-orange);
+    color: #ffffff;
+    box-shadow: 0 6px 14px -6px rgba(242, 113, 28, 0.85);
+  }
+
+  .tavsan-coffee-menu [data-tc-badge] {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    padding: 0 0.25rem;
+    border-radius: 9999px;
+    background: #ffffff;
+    color: var(--tc-orange-strong);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 0 0 1.5px var(--tc-orange), 0 2px 6px rgba(120, 60, 20, 0.25);
+  }
+
+  .tavsan-coffee-menu [data-tc-actions] [data-mb-lang] > div > button {
+    height: 2rem;
+    min-width: 0;
+    gap: 0.25rem;
+    padding: 0 0.55rem 0 0.45rem;
+    border-radius: 9999px;
+    background: var(--tc-tint);
+    color: var(--tc-orange-strong);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     transition: box-shadow 0.18s ease, background-color 0.18s ease;
   }
 
-  .tavsan-coffee-menu [data-mb-nav-cart]:hover,
-  .tavsan-coffee-menu [data-mb-nav-menu]:hover {
-    background: var(--tc-tint-strong);
-    box-shadow: 0 0 0 2px var(--tc-ring-strong);
+  .tavsan-coffee-menu [data-tc-actions] [data-mb-lang] > div > button::before {
+    content: "";
+    width: 0.85rem;
+    height: 0.85rem;
+    flex: none;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 
-  .tavsan-coffee-menu [data-mb-nav-cart] > span {
-    box-shadow: 0 0 0 2px #ffffff;
-    background: var(--tc-orange);
+  .tavsan-coffee-menu [data-tc-actions] [data-mb-lang] > div > button:hover,
+  .tavsan-coffee-menu [data-tc-actions] [data-mb-lang] > div > button[aria-expanded="true"] {
+    background: var(--tc-tint-strong);
+    box-shadow: 0 0 0 1.5px var(--tc-ring-strong);
+  }
+
+  .tavsan-coffee-menu [data-tc-actions] [data-mb-lang] [role="listbox"] {
+    top: calc(100% + 10px);
+    min-width: 8.5rem;
+    padding: 0.35rem;
+    border: 0;
+    border-radius: 1rem;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px var(--mb-border), 0 18px 40px -18px rgba(120, 60, 20, 0.45);
+  }
+
+  .tavsan-coffee-menu [data-tc-actions] [data-mb-lang] [role="option"] {
+    border-radius: 0.6rem;
+    color: var(--mb-fg);
+  }
+
+  .tavsan-coffee-menu [data-tc-actions] [data-mb-lang] [role="option"]:hover {
+    background: var(--tc-tint);
+  }
+
+  .tavsan-coffee-menu [data-tc-actions] [data-mb-lang] [role="option"][aria-selected="true"] {
+    background: var(--tc-tint);
+    color: var(--tc-orange-strong);
+    box-shadow: inset 0 0 0 1.5px var(--tc-ring);
+  }
+
+  /* Çekmece perdesi: navbar konumundan bağımsız tüm sayfayı kapatsın. */
+  .tavsan-coffee-menu [data-mb-drawer-backdrop] {
+    top: 0;
+    background: rgba(45, 29, 18, 0.18);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .tavsan-coffee-menu [data-mb-nav-cart] > span {
+    .tavsan-coffee-menu [data-tc-badge] {
       animation: tc-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .tavsan-coffee-menu [data-tc-actions] [data-mb-lang] [role="listbox"] {
+      animation: tc-fade-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
   }
 
-  .tavsan-coffee-menu [data-mb-lang] button {
-    border-radius: 9999px;
-    color: var(--tc-orange-strong);
+  /* ---------- Yüzen "Bana Sor" ---------- */
+  .tc-fab-root.tavsan-coffee-menu {
+    position: static;
+    min-height: 0;
+    background: none;
+  }
+
+  .tavsan-coffee-menu [data-tc-fab] {
+    --tc-fab-right: 1rem;
+    position: fixed;
+    right: var(--tc-fab-right);
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 55;
+    transition: bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tavsan-coffee-menu [data-tc-fab][data-lifted="true"] {
+    bottom: calc(5.4rem + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 640px) {
+    .tavsan-coffee-menu [data-tc-fab] {
+      --tc-fab-right: max(1rem, calc(50vw - 18rem + 1rem));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .tavsan-coffee-menu [data-tc-fab] {
+      --tc-fab-right: max(1rem, calc(50vw - 26rem + 1rem));
+    }
+  }
+
+  .tavsan-coffee-menu [data-tc-fab] .tc-ask-btn {
+    max-width: none;
+    height: 3.5rem;
+    gap: 0.55rem;
+    padding: 0.3rem 1.1rem 0.3rem 0.3rem;
+    background: linear-gradient(135deg, #ff9a4d 0%, var(--tc-orange) 55%, var(--tc-orange-strong) 100%);
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 800;
+    box-shadow:
+      0 0 0 3px rgba(255, 255, 255, 0.95),
+      0 14px 30px -10px rgba(224, 96, 13, 0.75),
+      0 4px 10px -4px rgba(120, 60, 20, 0.35);
+    transition: padding 0.3s cubic-bezier(0.22, 1, 0.36, 1), gap 0.3s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .tavsan-coffee-menu [data-tc-fab] .tc-ask-btn:hover {
+    background: linear-gradient(135deg, #ff9a4d 0%, var(--tc-orange-strong) 100%);
+    transform: translateY(-2px);
+  }
+
+  .tavsan-coffee-menu [data-tc-fab] .tc-ask-btn__mascot {
+    width: 2.9rem;
+    height: 2.9rem;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+  }
+
+  .tavsan-coffee-menu [data-tc-fab] .tc-ask-btn__label {
+    max-width: 8rem;
+    transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+
+  .tavsan-coffee-menu [data-tc-fab] .tc-ask-btn__spark {
+    color: #fff3c4;
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  /* Aşağı kaydırırken sadece tavşan kalsın. */
+  .tavsan-coffee-menu [data-tc-fab][data-compact="true"] .tc-ask-btn {
+    gap: 0;
+    padding: 0.3rem;
+  }
+
+  .tavsan-coffee-menu [data-tc-fab][data-compact="true"] .tc-ask-btn__label,
+  .tavsan-coffee-menu [data-tc-fab][data-compact="true"] .tc-ask-btn__spark {
+    max-width: 0;
+    width: 0;
+    opacity: 0;
+  }
+
+  .tavsan-coffee-menu [data-tc-fab] .tc-ask-btn::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: 0 0 0 0 rgba(242, 113, 28, 0.45);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tavsan-coffee-menu [data-tc-fab] {
+      animation: tc-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
+    }
+
+    .tavsan-coffee-menu [data-tc-fab] .tc-ask-btn::after {
+      animation: tc-fab-pulse 2.8s ease-out 1.2s infinite;
+    }
+  }
+
+  @keyframes tc-fab-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(242, 113, 28, 0.45); }
+    70%, 100% { box-shadow: 0 0 0 14px rgba(242, 113, 28, 0); }
+  }
+
+  /* Son ürünler yüzen butonun altında kalmasın. */
+  .tavsan-coffee-menu > .max-w-xl > .pb-24 {
+    padding-bottom: 9rem;
   }
 
   /* Hero adres satırı. */

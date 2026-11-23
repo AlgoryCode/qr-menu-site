@@ -2,6 +2,8 @@
 
 import { resolveMenuLogoUrl } from "@/lib/menu-assets";
 import { cn } from "@/lib/utils";
+import { TavsanMascot } from "@/themes/premium/tavsan-coffee/Mascot";
+import { usePublicMenuTheme } from "@/themes/shared/public-menu-theme";
 
 type ModernBistroBrandAvatarProps = {
   businessName: string;
@@ -16,6 +18,7 @@ export function ModernBistroBrandAvatar({
   size = "md",
   className,
 }: ModernBistroBrandAvatarProps) {
+  const theme = usePublicMenuTheme();
   const src = resolveMenuLogoUrl(logoUrl);
   const sizeClass = size === "lg" ? "h-20 w-20" : "h-14 w-14";
   const initial = businessName.trim().slice(0, 1).toUpperCase() || "•";
@@ -30,6 +33,8 @@ export function ModernBistroBrandAvatar({
     >
       {src ? (
         <img src={src} alt={businessName} className="h-full w-full object-contain p-1" />
+      ) : theme.floatingChef ? (
+        <TavsanMascot className="h-full w-full" animated title={businessName} />
       ) : (
         <span className="text-lg font-bold text-[var(--mb-primary)]">{initial}</span>
       )}
